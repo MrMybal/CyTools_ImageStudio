@@ -75,6 +75,7 @@ def panel(native, tr, label):
     except Exception as exc:
         _message = str(exc)
     if _message: native.text_wrapped(tr(_message))
+    model_hub_panel(native, tr, label)
 
 
 def cli():
@@ -98,3 +99,29 @@ def cli():
 
 
 if __name__ == '__main__': raise SystemExit(cli())
+
+
+def model_hub_panel(native, tr, label):
+    from shared_models import assets
+    if assets.hub is None:
+        return
+    sync = assets.hub.local_models
+    report = sync.snapshot()
+    native.separator()
+    native.text(tr('Shared models'))
+    message = {'Unavailable': 'Waiting for CyModelHub', 'Running': 'Synchronizing local models',
+               'Completed': 'Synchronization complete', 'CompletedWithErrors': 'Synchronization complete',
+               'Failed': 'Synchronization failed'}.get(report['state'])
+    if message:
+        native.text(tr(message))
+    for key, title in (('registered', 'Models registered'), ('alreadyRegistered', 'Models already registered'),
+                       ('failed', 'Models with errors')):
+        if key in report:
+            native.text(f'{tr(title)} · {report[key]}')
+    if report.get('error'):
+        native.text_wrapped(report['error']['message'])
+    for model in report.get('models', []):
+        if model.get('error'):
+            native.text_wrapped(model['path'] + ' · ' + model['error']['message'])
+    if native.button(label('Refresh shared model catalogue')):
+        sync.start()

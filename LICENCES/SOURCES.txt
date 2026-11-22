@@ -15,3 +15,6 @@ ComfyUI is installed or referenced independently.
 https://github.com/Comfy-Org/ComfyUI/blob/master/LICENSE
 
 Model and dependency licenses are listed in app/licenses.json and in Options.
+
+CyModelHub MIT client and optional external service
+https://github.com/MrMybal/CyModelHub

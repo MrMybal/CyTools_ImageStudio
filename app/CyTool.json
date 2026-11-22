@@ -3,7 +3,7 @@
   "protocolVersion": "1.0",
   "id": "cy.tools.imagestudio",
   "name": "CyTools_ImageStudio",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "vendor": "Cyberalien",
   "author": "Cyberalien",
   "description": "AI image generation and editing with local or remote ComfyUI, an inpainting canvas, ControlNet, LoRA training, and MCP automation.",

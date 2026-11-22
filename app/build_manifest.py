@@ -146,7 +146,7 @@ def operation(key, title, description, inputs, outputs, permissions=(), progress
 def build():
     path = Path(__file__).with_name("CyTool.json")
     data = dict(schemaVersion=1, protocolVersion="1.0", id="cy.tools.imagestudio",
-                name="CyTools_ImageStudio", version="0.2.0", vendor="Cyberalien", author="Cyberalien",
+                name="CyTools_ImageStudio", version="0.2.1", vendor="Cyberalien", author="Cyberalien",
                 description="AI image generation and editing with local or remote ComfyUI, an inpainting canvas, ControlNet, LoRA training, and MCP automation.",
                 license="AGPL-3.0-only", licenseUrl="https://spdx.org/licenses/AGPL-3.0-only.html",
                 repository="https://github.com/MrMybal/CyTools_ImageStudio",

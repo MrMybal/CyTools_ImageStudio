@@ -47,3 +47,12 @@ Windows x64 testing covered Qwen Image Edit, Stable Diffusion 1.5 text-to-image 
 ## License
 
 ImageStudio is licensed under [AGPL-3.0-only](LICENSE). See [component notices](LICENCES/SOURCES.txt) for the engine, SDKs, UI and model licenses.
+
+## Shared models with CyModelHub
+
+CyToolsCore 0.14.1 registers the application's detected local models with CyModelHub
+in the background at startup. The application can read verified compatible weights at
+their shared paths. Use Options to inspect or refresh the catalogue, or use
+`model_hub_sync_status` and `model_hub_sync` through CLI/MCP. Install CyModelHub separately.
+
+Download reuse requires a matching SHA-256. Configure model storage on the server for remote ComfyUI connections.

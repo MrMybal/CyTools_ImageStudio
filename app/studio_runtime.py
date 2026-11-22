@@ -298,6 +298,8 @@ def create_runtime(data_dir, **options):
         runtime.register(name, handler)
     register_operations(runtime)
     register_storage(runtime, ROOT)
+    from shared_models import assets, detect_local_models
+    assets.attach(runtime, detect_local_models, APP.parent)
     return runtime
 
 
@@ -328,6 +330,19 @@ def download_model(context, p):
     if url.scheme != "https" or not url.hostname or url.username or url.password or url.query or url.fragment:
         raise CyToolError("InvalidParameters", "Use a direct HTTPS URL without credentials, query or fragment.")
     target = model_target(p["category"], p["filename"])
+    from shared_models import assets
+    shared = assets.shared_file(p.get('sha256'), filename=target.name) if not target.exists() else None
+    if shared is not None:
+        from settings import save
+        config = read()
+        reference = {'category': p['category'], 'filename': target.name, 'sha256': p['sha256']}
+        references = config.setdefault('sharedModelReferences', [])
+        if reference not in references:
+            references.append(reference)
+            save(config)
+        return {"file": str(shared), "category": p["category"], "bytes": shared.stat().st_size,
+                "sha256Verified": True}
+
     lock = RuntimeLock(target.with_name("." + target.name + ".lock"))
     try:
         if target.exists() and not target.with_name(target.name + ".installed.json").is_file():
@@ -352,6 +367,8 @@ def download_model(context, p):
         result = manager.download(target.name, p["url"], sha256=p.get("sha256"), size=p.get("size"),
                                   revision=p.get("revision"), cancellation=context.cancellation, progress=report,
                                   headers={"Authorization": f"Bearer {token}"} if token else None)
+        from cytools_core.model_assets import refresh
+        refresh(context)
         return {"file": result["path"], "category": p["category"], "bytes": target.stat().st_size,
                 "sha256Verified": bool(p.get("sha256"))}
     finally:
@@ -376,6 +393,8 @@ def import_model(context, p):
             raise CyToolError("InvalidParameters", "The installed model filename must keep the original extension.")
         copy_stream(context, p["file"], pending)
         pending.rename(target)
+        from cytools_core.model_assets import refresh
+        refresh(context)
         return {"file": str(target), "category": p["category"], "bytes": target.stat().st_size,
                 "sha256Verified": False}
     finally:

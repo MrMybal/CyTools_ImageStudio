@@ -81,6 +81,10 @@ def model_paths(config, main):
             for category, aliases in CATEGORIES.items():
                 paths[category].extend(str(base / name) for base in (root, root / "models")
                                        for name in aliases if (base / name).is_dir())
+    from shared_models import shared_catalog_paths
+    for category, directories in shared_catalog_paths(config).items():
+        if category in paths:
+            paths[category].extend(directories)
     paths["custom_nodes"] = [str(BUNDLED_NODES)]
     if config.get("custom_nodes") and (main.parent / "custom_nodes").is_dir():
         paths["custom_nodes"].append(str(main.parent / "custom_nodes"))
