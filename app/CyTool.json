@@ -3,7 +3,7 @@
   "protocolVersion": "1.0",
   "id": "cy.tools.imagestudio",
   "name": "CyTools_ImageStudio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "vendor": "Cyberalien",
   "author": "Cyberalien",
   "description": "AI image generation and editing with local or remote ComfyUI, an inpainting canvas, ControlNet, LoRA training, and MCP automation.",
@@ -28,7 +28,8 @@
     "image-to-image",
     "inpainting",
     "workflow",
-    "lora-training"
+    "lora-training",
+    "image-restoration"
   ],
   "backends": [],
   "interfaces": [
@@ -622,6 +623,276 @@
           "workflow",
           "history",
           "assets"
+        ],
+        "additionalProperties": false
+      },
+      "supportedBackends": [],
+      "permissions": [
+        "network",
+        "filesystemExternal"
+      ],
+      "resourceRequirements": {
+        "ramBytes": 33554432
+      },
+      "canRunAsync": true,
+      "canCancel": true,
+      "supportsProgress": true
+    },
+    {
+      "id": "restore_image",
+      "name": "Restore image",
+      "description": "Reduce compression artifacts, upscale with a neural model, and enhance or sharpen in a single ComfyUI workflow.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "string",
+            "description": "Configured ComfyUI profile. Omit for the studio default.",
+            "enum": [
+              "managed",
+              "existing",
+              "local",
+              "remote"
+            ]
+          },
+          "timeout": {
+            "type": "integer",
+            "default": 3600,
+            "minimum": 15,
+            "maximum": 86400,
+            "description": "ComfyUI execution deadline in seconds."
+          },
+          "image": {
+            "type": "string",
+            "description": "Path on the ImageStudio host, imported automatically.",
+            "minLength": 1,
+            "x-cy-kind": "Image"
+          },
+          "deblock_model": {
+            "type": "string",
+            "description": "Exact single-image 1x model for JPEG artifacts."
+          },
+          "upscale_model": {
+            "type": "string",
+            "description": "Exact super-resolution model name from inspect_backend."
+          },
+          "enhance_model": {
+            "type": "string",
+            "description": "Exact single-image 1x model for denoising or detail enhancement."
+          },
+          "scale": {
+            "type": "number",
+            "default": 1.0,
+            "minimum": 0.25,
+            "maximum": 8.0,
+            "description": "Output scale, unless both output dimensions are specified."
+          },
+          "width": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 16384,
+            "description": "Output width in pixels, or zero for scale."
+          },
+          "height": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 16384,
+            "description": "Output height in pixels, or zero for scale."
+          },
+          "resize_method": {
+            "type": "string",
+            "description": "",
+            "enum": [
+              "bicubic",
+              "bilinear",
+              "lanczos",
+              "area",
+              "nearest-exact"
+            ],
+            "default": "bicubic"
+          },
+          "sharpen": {
+            "type": "number",
+            "default": 0.0,
+            "minimum": 0.0,
+            "maximum": 1.0,
+            "description": "Optional ComfyUI sharpening strength."
+          },
+          "sharpen_radius": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 31
+          },
+          "sharpen_sigma": {
+            "type": "number",
+            "default": 1.0,
+            "minimum": 0.1,
+            "maximum": 10.0
+          },
+          "engine": {
+            "type": "string",
+            "description": "",
+            "enum": [
+              "auto",
+              "adaptive",
+              "standard"
+            ],
+            "default": "auto"
+          },
+          "tile_size": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 4096,
+            "multipleOf": 64,
+            "description": "Tile edge in pixels. Use 0 for automatic or at least 128."
+          },
+          "overlap": {
+            "type": "integer",
+            "default": 32,
+            "minimum": 0,
+            "maximum": 128,
+            "description": "Feathered tile overlap in pixels."
+          },
+          "memory_percent": {
+            "type": "integer",
+            "default": 75,
+            "minimum": 20,
+            "maximum": 95,
+            "description": "Fraction of free accelerator memory after its reserve, in percent."
+          },
+          "precision": {
+            "type": "string",
+            "description": "",
+            "enum": [
+              "auto",
+              "fp32",
+              "fp16",
+              "bf16"
+            ],
+            "default": "auto"
+          },
+          "device_output": {
+            "type": "string",
+            "description": "",
+            "enum": [
+              "auto",
+              "cpu",
+              "accelerator"
+            ],
+            "default": "auto"
+          }
+        },
+        "required": [
+          "image"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "promptId": {
+            "type": "string",
+            "description": ""
+          },
+          "workflow": {
+            "type": "string",
+            "description": "Effective API graph."
+          },
+          "history": {
+            "type": "string",
+            "description": "ComfyUI history."
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "description": "Job-owned absolute path."
+                },
+                "name": {
+                  "type": "string",
+                  "description": ""
+                },
+                "node": {
+                  "type": "string",
+                  "description": ""
+                },
+                "mimeType": {
+                  "type": "string",
+                  "description": ""
+                },
+                "width": {
+                  "type": "integer"
+                },
+                "height": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "file",
+                "name",
+                "node",
+                "mimeType"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 1024
+          },
+          "seed": {
+            "type": "integer"
+          },
+          "restoration": {
+            "type": "object",
+            "properties": {
+              "sourceWidth": {
+                "type": "integer"
+              },
+              "sourceHeight": {
+                "type": "integer"
+              },
+              "targetWidth": {
+                "type": "integer"
+              },
+              "targetHeight": {
+                "type": "integer"
+              },
+              "engine": {
+                "type": "string",
+                "description": "",
+                "enum": [
+                  "adaptive",
+                  "standard"
+                ]
+              },
+              "device": {
+                "type": "string",
+                "description": "Selected ComfyUI device."
+              }
+            },
+            "required": [
+              "sourceWidth",
+              "sourceHeight",
+              "targetWidth",
+              "targetHeight",
+              "engine",
+              "device"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "promptId",
+          "workflow",
+          "history",
+          "assets",
+          "restoration"
         ],
         "additionalProperties": false
       },

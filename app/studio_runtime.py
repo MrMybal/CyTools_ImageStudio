@@ -16,8 +16,10 @@ from cytools_core.downloads import DownloadManager
 from cytools_core.shared_installation import register_operations as register_storage
 from cytools_core.storage import RuntimeLock
 from PIL import Image, ImageOps, UnidentifiedImageError
+import psutil
 
 import graphs
+import restoration
 from engine import Engine, install, installed_paths
 from installation_ui import configure as configure_storage
 from settings import CATEGORIES, DATA, ROOT, read
@@ -28,11 +30,15 @@ IMAGE_SUFFIXES = {".png", ".jpeg", ".jpg", ".webp", ".bmp", ".tiff", ".tif", ".g
 MODEL_SUFFIXES = {".safetensors", ".gguf", ".ckpt", ".pt", ".pth", ".bin", ".sft", ".onnx"}
 
 
-def prepare_image(context, source, name, mode):
+def prepare_image(context, source, name, mode, *, max_pixels=40_000_000):
     try:
         with Image.open(source) as image:
-            if image.width * image.height > 40_000_000:
-                raise ValueError("Image exceeds 40 megapixels.")
+            pixels = image.width * image.height
+            if pixels > max_pixels:
+                raise ValueError(f"Image exceeds {max_pixels / 1_000_000:g} megapixels.")
+            if pixels * 12 > psutil.virtual_memory().available:
+                raise CyToolError("InsufficientMemory", "There is not enough host RAM to decode this image safely.",
+                                  recoverable=True)
             if image.format not in {"PNG", "JPEG", "WEBP", "BMP", "TIFF"}:
                 raise ValueError("Unsupported image format.")
             target = context.path(f"prepared/{name}.png")
@@ -132,6 +138,7 @@ def create_runtime(data_dir, **options):
     runtime.configure_inputs(DATA / "inputs", fields={
         "generate": ["image", "mask", "controls.*.image"], "run_workflow": ["file", "uploads.*.file"],
         "inspect_workflow": ["file"], "train_lora": ["dataset.*.image"], "import_model": ["file"],
+        "restore_image": ["image"],
     })
     engine = Engine()
     runtime.register_worker("comfyui", engine)
@@ -155,6 +162,7 @@ def create_runtime(data_dir, **options):
                     "system": {key: system[key] for key in ("os", "ram_total", "ram_free", "comfyui_version") if key in system},
                     "samplers": graphs.choices(info, "KSampler", "sampler_name"),
                     "schedulers": graphs.choices(info, "KSampler", "scheduler"),
+                    "adaptiveRestoration": restoration.ADAPTIVE_NODE in info,
                     "guidedTraining": client.owned and all(name in info for name in
                         ("LoadImageTextDataSetFromFolder", "MakeTrainingDataset", "TrainLoraNode", "SaveLoRA")),
                     "nodeTypes": sorted(info) if p["include_nodes"] else [], "owned": client.owned}
@@ -183,6 +191,23 @@ def create_runtime(data_dir, **options):
             if not outcome["assets"]:
                 raise CyToolError("NoImageOutput", "ComfyUI finished but provided no downloadable image.")
             return {**outcome, "seed": seed}
+
+    def restore_image(context, p):
+        prepared = prepare_image(context, p["image"], "restore", "RGB", max_pixels=restoration.MAX_PIXELS)
+        with Image.open(prepared) as image:
+            source_size = image.size
+        with connected(engine, context, p, cleanup=True) as client, staging(engine, client, context) as (folder, _):
+            info = client.info()
+            prompt, target, route = restoration.make_graph(p, info, source_size, "", f"{folder}/restored")
+            graphs.validate_nodes(prompt, info)
+            devices = client.json("/system_stats").get("devices", [])
+            prompt["1"]["inputs"]["image"] = client.upload(prepared, folder)
+            output = run_graph(client, context, prompt, p, info)
+            if not output["assets"]:
+                raise CyToolError("NoImageOutput", "The restoration workflow returned no image.")
+            return {**output, "restoration": {"sourceWidth": source_size[0], "sourceHeight": source_size[1],
+                "targetWidth": target[0], "targetHeight": target[1], "engine": route,
+                "device": devices[0].get("name", "") if devices else ""}}
 
     def inspect(context, p):
         with connected(engine, context, p) as client:
@@ -265,6 +290,7 @@ def create_runtime(data_dir, **options):
             return {"candidates": suggestions(client.info(), p["mode"], p["family"])}
 
     handlers = {"studio_status": status, "inspect_backend": inventory, "generate": generate, "suggest_models": suggest,
+                "restore_image": restore_image,
                 "run_workflow": workflow, "inspect_workflow": inspect, "train_lora": train,
                 "download_model": download_model, "import_model": import_model, "release_memory": release,
                 "install_engine": lambda ctx, p: install(ctx, p["compute"])}

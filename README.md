@@ -8,6 +8,7 @@ AI image generation and editing with local or remote ComfyUI, an inpainting canv
 
 - Create images from text, use an image as a starting point, or paint a mask on the CyUI canvas for inpainting.
 - Add LoRA adapters and ControlNet inputs. Train a LoRA from captioned images on a compatible ComfyUI engine launched by ImageStudio.
+- Restore compressed photos in three stages. Remove JPEG artifacts with SwinIR, enlarge with a super-resolution model such as Real-ESRGAN, then clean up details or sharpen.
 - Launch a managed ComfyUI installation, reuse an existing installation, or connect to an HTTP(S) server. Import ComfyUI workflows and adjust their inputs before running them.
 - Reference model directories across multiple drives. The download catalog includes Stable Diffusion, FLUX.1, and Qwen Image components. The selected ComfyUI server determines which models and nodes can run.
 - Automate model discovery, generation, workflows and LoRA training through the native CyToolsCore MCP service.
@@ -31,7 +32,13 @@ The repository includes the Windows launcher and application source. The install
 
 Open **Options → MCP**, start the local service, and copy its URL into your client. The service shares the desktop's runtime and queue. A standalone stdio MCP entry point is also available.
 
-Clients can call `op_inspect_backend` and `op_suggest_models`, then submit `op_generate`, `op_run_workflow`, or `op_train_lora`. Use `cy_get_job` for progress and `cy_export_job` to keep files before finishing the task.
+Clients can call `op_inspect_backend` and `op_suggest_models`, then submit `op_generate`, `op_restore_image`, `op_run_workflow`, or `op_train_lora`. Use `cy_get_job` for progress and `cy_export_job` to keep files before finishing the task.
+
+## Image restoration and Colab
+
+In **Restoration**, open a photo, select the models for the stages you need, then set an output scale or exact size. The bundled ComfyUI node adapts the tile size to free memory on the selected PyTorch device. It can use FP16 or BF16 when available and reduce the tile size after an out-of-memory error. **Options → RAM and VRAM → Performance** keeps models resident on an ImageStudio-launched accelerator when post-job unloading is turned off.
+
+The [Colab notebook](app/ImageStudio_Colab.ipynb) uses the same restoration operation from notebook cells with the NVIDIA GPU assigned to the session. It can use a native Linux x64 CyToolsCore wheel or build one from a matching source checkout. An A100 is available only when assigned by Colab. [Colab GPU availability](https://research.google.com/colaboratory/faq.html)
 
 ## Validation
 

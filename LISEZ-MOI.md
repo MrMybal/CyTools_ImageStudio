@@ -38,13 +38,33 @@ L’application est livrée sans poids. L’onglet **Modèles** propose des fich
 
 ## Connecter un client IA
 
-Dans **Options → MCP**, démarrer le service puis copier son URL dans le client. Le service utilise le profil local Free de CyToolsCore et partage le moteur de la fenêtre. La découverte MCP donne accès à `op_inspect_backend`, `op_suggest_models`, `op_generate`, `op_run_workflow` et `op_train_lora`. Le client suit les jobs avec `cy_get_job` et exporte les fichiers voulus avant `cy_finish_task`.
+Dans **Options → MCP**, démarrer le service puis copier son URL dans le client. Le service utilise le profil local Free de CyToolsCore et partage le moteur de la fenêtre. La découverte MCP donne accès à `op_inspect_backend`, `op_suggest_models`, `op_generate`, `op_restore_image`, `op_run_workflow` et `op_train_lora`. Le client suit les jobs avec `cy_get_job` et exporte les fichiers voulus avant `cy_finish_task`.
 
 Pour utiliser un serveur MCP stdio autonome, fermer la fenêtre ou utiliser son URL MCP. Depuis le dossier de l’application, la commande stdio est la suivante.
 
 ```powershell
 .\runtime\python\Scripts\python.exe .\app\tool.py mcp
 ```
+
+## Restaurer une image compressée
+
+Dans **Modèles**, le catalogue propose trois poids installables séparément. Dans **Restauration**, ouvrir l’image et choisir les étapes à appliquer.
+
+| Étape | Modèle du catalogue | Effet |
+| --- | --- | --- |
+| Correction JPEG | SwinIR ColorCAR q20 | Corrige les artefacts de compression en gardant les dimensions. |
+| Super-résolution | Real-ESRGAN ×4plus | Calcule les détails à sa résolution native. Le studio ajuste ensuite les dimensions au facteur ou à la taille demandée. |
+| Amélioration | SwinIR Color Denoise 25 | Atténue le bruit de couleur à la taille de sortie. Le réglage de netteté est facultatif. |
+
+Après téléchargement, **Actualiser les modèles** puis **Utiliser les modèles recommandés installés** renseigne les sélecteurs avec les poids visibles. Les modèles personnels compatibles se placent dans une bibliothèque `upscale_models`. Les étapes de correction et d’amélioration utilisent des modèles natifs 1×. Le traitement travaille en RGB. L’interface affiche les dimensions prévues et les dimensions du résultat. La taille est limitée à 16 384 pixels par côté et 96 mégapixels. Avec un modèle ×4, sa sortie intermédiaire doit également tenir dans cette limite. [Poids SwinIR](https://github.com/JingyunLiang/SwinIR/releases/tag/v0.0) · [Poids Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.1.0)
+
+### GPU, gros fichiers et Colab
+
+Le moteur adaptatif utilise le périphérique choisi par ComfyUI. Les tuiles s’ajustent à la mémoire disponible et rétrécissent en cas de saturation. Une carte avec davantage de mémoire peut traiter une plus grande zone par passe. Les réglages avancés permettent de fixer la taille des tuiles, leur recouvrement, le budget mémoire, la précision et l’emplacement des images intermédiaires. Pour traiter plusieurs images de suite sur un moteur géré, le profil **Performance** permet de réutiliser les poids en VRAM lorsque **Décharger les poids après chaque job** est décoché.
+
+Sur un serveur ComfyUI externe, le mode **Standard** utilise les nœuds natifs du serveur. Le mode **Adaptatif** demande le dossier `app/comfy_nodes/CyToolsRestoration` dans ses nœuds personnalisés et un redémarrage. La carte et les pilotes dépendent alors de ce serveur. Les installations ComfyUI existantes peuvent utiliser les piles compatibles de PyTorch, notamment CUDA, ROCm ou Intel XPU. DirectML est sélectionnable pour une installation existante qui le fournit.
+
+Le [notebook Colab](app/ImageStudio_Colab.ipynb) lance le moteur et l’opération ImageStudio dans le runtime GPU Colab. Il conserve le moteur entre les images et affiche la carte attribuée. L’attribution d’une A100 et sa mémoire dépendent de la session. Le notebook fonctionne par cellules avec un moteur sur la boucle locale. [FAQ Colab](https://research.google.com/colaboratory/faq.html)
 
 ## Mémoire
 

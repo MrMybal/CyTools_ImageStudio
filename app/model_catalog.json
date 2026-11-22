@@ -1,5 +1,50 @@
 [
   {
+    "name": "JPEG artifacts · SwinIR ColorCAR q20",
+    "license": "Apache-2.0 (project)",
+    "estimated": "102.9 MB",
+    "source": "https://github.com/JingyunLiang/SwinIR/releases/tag/v0.0",
+    "restorationRole": "deblock_model",
+    "download": {
+      "category": "upscale_models",
+      "filename": "006_colorCAR_DFWB_s126w7_SwinIR-M_jpeg20.pth",
+      "size": 102873665,
+      "url": "https://github.com/JingyunLiang/SwinIR/releases/download/v0.0/006_colorCAR_DFWB_s126w7_SwinIR-M_jpeg20.pth",
+      "sha256": "1b47fa32f358630e3de3430c91296535a0011b16f0518dacd5b847f123023d45",
+      "revision": "v0.0"
+    }
+  },
+  {
+    "name": "Super-resolution · Real-ESRGAN x4plus",
+    "license": "BSD-3-Clause (project)",
+    "estimated": "67.0 MB",
+    "source": "https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.1.0",
+    "restorationRole": "upscale_model",
+    "download": {
+      "category": "upscale_models",
+      "filename": "RealESRGAN_x4plus.pth",
+      "size": 67040989,
+      "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth",
+      "sha256": "4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1",
+      "revision": "v0.1.0"
+    }
+  },
+  {
+    "name": "Color detail cleanup · SwinIR Denoise 25",
+    "license": "Apache-2.0 (project)",
+    "estimated": "122.9 MB",
+    "source": "https://github.com/JingyunLiang/SwinIR/releases/tag/v0.0",
+    "restorationRole": "enhance_model",
+    "download": {
+      "category": "upscale_models",
+      "filename": "005_colorDN_DFWB_s128w8_SwinIR-M_noise25.pth",
+      "size": 122905743,
+      "url": "https://github.com/JingyunLiang/SwinIR/releases/download/v0.0/005_colorDN_DFWB_s128w8_SwinIR-M_noise25.pth",
+      "sha256": "39e264322ba762682de5acee4705aaeda7077b947204b9ce1899519ebd540724",
+      "revision": "v0.0"
+    }
+  },
+  {
     "name": "Stable Diffusion 1.5",
     "license": "CreativeML Open RAIL-M",
     "estimated": "4.27 GB",

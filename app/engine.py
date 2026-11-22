@@ -200,8 +200,9 @@ class Engine:
         models.mkdir(parents=True, exist_ok=True)
         extra = model_paths(config, main)
         memory = "cpu" if paths.get("compute") == "cpu" else config["memory"]
+        accelerator = config.get("accelerator", "auto") if profile == "existing" else "auto"
         signature = (main, python, models, json.dumps(extra, sort_keys=True), memory,
-                     config["reserve"], config["device"], config["custom_nodes"])
+                     config["reserve"], config["device"], config["custom_nodes"], accelerator)
         if self.running() and signature == self.signature:
             return Client(self.url, owned=True, alive=self.running)
         self.stop()
@@ -210,6 +211,7 @@ class Engine:
         base.mkdir(parents=True, exist_ok=True)
         self.area = tempfile.TemporaryDirectory(prefix="instance-", dir=base, ignore_cleanup_errors=True)
         area = Path(self.area.name)
+        (area / "custom_nodes").mkdir()
         config_file = area / "models.yaml"
         config_file.write_text(json.dumps(extra, ensure_ascii=False), encoding="utf-8")
         with socket.socket() as listener:
@@ -217,19 +219,26 @@ class Engine:
             port = listener.getsockname()[1]
         command = [str(python), str(main), "--listen", "127.0.0.1", "--port", str(port), "--base-directory",
                    str(area), "--models-directory", str(models), "--extra-model-paths-config", str(config_file),
-                   "--cache-none", "--disable-auto-launch"]
+                   "--disable-auto-launch"]
         if not config["custom_nodes"]:
-            command.append("--disable-all-custom-nodes")
+            command.extend(("--disable-all-custom-nodes", "--whitelist-custom-nodes", "CyToolsRestoration"))
+        command.extend(("--cache-lru", "6") if memory == "performance" else ("--cache-none",))
         if memory == "cpu":
             command.append("--cpu")
         else:
             command.extend(("--reserve-vram", str(config["reserve"])))
-            if config["device"].strip():
+            if accelerator == "directml":
+                command.append("--directml")
+                if config["device"].strip():
+                    command.append(str(int(config["device"])))
+            elif config["device"].strip():
                 command.extend(("--cuda-device", str(int(config["device"]))))
             if memory == "low":
                 command.extend(("--disable-dynamic-vram", "--lowvram"))
             if memory == "minimum":
                 command.append("--novram")
+            if memory == "performance":
+                command.append("--highvram")
         self.url = f"http://127.0.0.1:{port}"
         log_mark = self.log_sequence
         try:

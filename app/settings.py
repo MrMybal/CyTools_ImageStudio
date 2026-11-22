@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 RUNTIME = ROOT / "runtime"
 SETTINGS = DATA / "settings" / "studio.json"
+BUNDLED_NODES = Path(__file__).with_name("comfy_nodes")
 
 CATEGORIES = {
     "checkpoints": ("checkpoints", "Stable-diffusion"),
@@ -33,7 +34,7 @@ DEFAULTS = {
         "remote": {"url": "", "targeted_interrupt": False},
     },
     "main": "", "python": "", "roots": [], "models": str(DATA / "models"),
-    "memory": "balanced", "reserve": 1.0, "device": "",
+    "memory": "balanced", "reserve": 1.0, "device": "", "accelerator": "auto",
     "custom_nodes": False, "release": True, "language": "en", "theme": "mid-grey",
     "scale": 1.0, "autosave": False,
 }
@@ -80,6 +81,7 @@ def model_paths(config, main):
             for category, aliases in CATEGORIES.items():
                 paths[category].extend(str(base / name) for base in (root, root / "models")
                                        for name in aliases if (base / name).is_dir())
+    paths["custom_nodes"] = [str(BUNDLED_NODES)]
     if config.get("custom_nodes") and (main.parent / "custom_nodes").is_dir():
-        paths["custom_nodes"] = [str(main.parent / "custom_nodes")]
+        paths["custom_nodes"].append(str(main.parent / "custom_nodes"))
     return {"imagestudio": {key: "\n".join(dict.fromkeys(values)) for key, values in paths.items() if values}}

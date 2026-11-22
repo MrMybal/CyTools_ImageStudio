@@ -13,10 +13,11 @@ from zipfile import ZipFile
 
 from PIL import Image
 
-from build_manifest import GENERATION, TRAIN
+from build_manifest import GENERATION, RESTORE, TRAIN
 from cytools_core import CyToolError, validate_parameters
 from comfy import Client
 import graphs
+import restoration
 from settings import DEFAULTS, model_paths
 from selection import suggestions
 from tool import create_runtime
@@ -160,6 +161,64 @@ class ImageStudioTests(unittest.TestCase):
         self.assertEqual(trainer["inputs"]["rank"], 4)
         self.assertEqual(save["inputs"]["lora"][1], 1)
         self.assertEqual(save["inputs"]["steps"][1], 3)
+
+    def test_restore_graph_runs_each_stage_in_order(self):
+        info = {
+            "UpscaleModelLoader": node(model_name=[["artifacts.pth", "2x.safetensors", "detail.pth"]]),
+            restoration.ADAPTIVE_NODE: node(),
+        }
+        params = validate_parameters({"image": "photo.jpg", "deblock_model": "artifacts.pth", "upscale_model": "2x.safetensors",
+            "enhance_model": "detail.pth", "scale": 2.5, "tile_size": 1024, "memory_percent": 90,
+            "precision": "bf16", "device_output": "accelerator", "sharpen": 0.2}, RESTORE)
+        graph, target, engine = restoration.make_graph(params, info, (640, 480), "job/photo.png", "job/out")
+        self.assertEqual((target, engine), ((1600, 1200), "adaptive"))
+        nodes = list(graph.values())
+        self.assertEqual([n["class_type"] for n in nodes], [
+            "LoadImage", "UpscaleModelLoader", restoration.ADAPTIVE_NODE, "UpscaleModelLoader",
+            restoration.ADAPTIVE_NODE, "ImageScale", "UpscaleModelLoader", restoration.ADAPTIVE_NODE,
+            "ImageSharpen", "SaveImage"])
+        passes = [item["inputs"] for item in nodes if item["class_type"] == restoration.ADAPTIVE_NODE]
+        self.assertEqual([item["preserve_resolution"] for item in passes], [True, False, True])
+        self.assertEqual([item["tile_size"] for item in passes], [1024] * 3)
+        self.assertEqual([item["precision"] for item in passes], ["bf16"] * 3)
+        self.assertEqual(nodes[-2]["inputs"]["alpha"], 0.2)
+
+    def test_restore_standard_backend_and_input_validation(self):
+        info = {"UpscaleModelLoader": node(model_name=[["upscale.pth"]])}
+        params = validate_parameters({"image": "photo.jpg", "scale": 2, "upscale_model": "upscale.pth"}, RESTORE)
+        graph, size, route = restoration.make_graph(params, info, (50, 40), "input.png", "out")
+        self.assertEqual((size, route), ((100, 80), "standard"))
+        self.assertEqual(graph["3"]["class_type"], "ImageUpscaleWithModel")
+        with self.assertRaisesRegex(CyToolError, "Adaptive settings"):
+            restoration.make_graph({**params, "memory_percent": 90}, info, (50, 40), "input.png", "out")
+        with self.assertRaisesRegex(CyToolError, "both output dimensions"):
+            restoration.resolution({**params, "width": 100}, (50, 40))
+        with self.assertRaisesRegex(CyToolError, "96 megapixels"):
+            restoration.resolution({**params, "width": 14000, "height": 9000}, (50, 40))
+
+    def test_restore_on_external_server_imports_and_returns_an_image(self):
+        with endpoint_fixture() as (server, url), TemporaryDirectory() as temp:
+            folder = Path(temp)
+            source = folder / "source compressée.jpg"
+            Image.new("RGB", (32, 32), "blue").save(source, quality=20)
+            server.info["ImageScale"] = node(image=["IMAGE"], width=["INT"], height=["INT"],
+                                             upscale_method=[["bicubic"]], crop=[["disabled"]])
+            config = {**DEFAULTS, "profiles": {"remote": {"url": url}}}
+            with patch("studio_runtime.read", return_value=config), create_runtime(folder / "jobs") as runtime:
+                actor = runtime.authenticate(runtime.create_client("test", ("network", "filesystemExternal"))["token"])
+                session = runtime.create_session(actor)["sessionId"]
+                job = runtime.submit(actor, session, "restore_image", {
+                    "profile": "remote", "image": str(source), "engine": "standard", "scale": 2
+                })
+                done = runtime.wait(actor, job["jobId"], timeout=20)
+                self.assertEqual(done["state"], "Completed", done["error"])
+                output = done["outputs"]
+                self.assertEqual(output["restoration"]["sourceWidth"], 32)
+                self.assertEqual(output["restoration"]["targetWidth"], 64)
+                self.assertEqual(output["restoration"]["engine"], "standard")
+                self.assertEqual(output["assets"][0]["width"], 64)
+                self.assertEqual(server.prompt["1"]["inputs"]["image"], "unique/input.png")
+                self.assertEqual(server.prompt["2"]["inputs"]["width"], 64)
 
     def test_editor_workflow_conversion(self):
         info = {"LoadImage": node(image=[["test.png"]]),

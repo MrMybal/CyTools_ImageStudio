@@ -26,6 +26,7 @@ The Windows executable loads `app/desktop.py` with the Python environment instal
 - `engine.py` installs and launches ComfyUI and writes its model path configuration.
 - `comfy.py` connects to the self-hosted ComfyUI API and tracks the accepted prompt through completion.
 - `graphs.py` builds image and training graphs and converts standard editor workflows.
+- `restoration.py` builds the restoration graph. `comfy_nodes/CyToolsRestoration` adapts tiling and precision on the ComfyUI host.
 - `studio_ui.py` and `canvas_ui.py` provide the CyUI workspace.
 
 ## MCP
@@ -33,6 +34,14 @@ The Windows executable loads `app/desktop.py` with the Python environment instal
 Call `op_inspect_backend` first to obtain exact model names, available node types, samplers, schedulers and memory measurements. `op_suggest_models` assembles recipes for recognized families from model filenames and the available loaders. Always select a workflow matching the model architecture. An arbitrary custom model can run through a valid ComfyUI API workflow when its nodes and dependencies are installed.
 
 Outputs are files in the job workspace. `cy_export_job` saves a copy before `cy_finish_task` removes the temporary workspace. Profile, model names, paths and other generation settings can be saved in a generation recipe. Provider credentials are supplied from the current process session, the standard Hugging Face token store or environment variables. Variables for external ComfyUI include `IMAGESTUDIO_COMFY_TOKEN_LOCAL` and `IMAGESTUDIO_COMFY_TOKEN_REMOTE`.
+
+### Restoration operation
+
+`op_restore_image` takes an input file, optional deblocking, upscale and enhancement model names, and either a factor or exact dimensions. It returns the PNG asset, the effective graph and history, the source and target dimensions, and the selected engine and device. Model names come from the `upscale_models` catalog returned by `op_inspect_backend`. The `adaptiveRestoration` flag indicates that the server loaded the bundled node.
+
+The adaptive node reuses ComfyUI's model loader and tiling primitives. It uses free memory after the engine reserve to select an initial tile, uses reduced precision only for a compatible model and device, and falls back to smaller tiles after OOM. An external standard ComfyUI server accepts the portable graph with its native tile policy. See [ComfyUI upscaling](https://github.com/Comfy-Org/workflow_templates/blob/main/site/knowledge/concepts/upscaling.md).
+
+The [Colab notebook](ImageStudio_Colab.ipynb) runs the CLI against a local ComfyUI process on the assigned GPU. Its setup requires the ImageStudio source plus a CyToolsCore Linux platform wheel or matching Core sources. It uses the runtime's PyTorch and keeps a single ComfyUI process resident between jobs.
 
 ## GitHub updates
 

@@ -1,5 +1,17 @@
 [
   {
+    "kind": "Model",
+    "name": "SwinIR JPEG ColorCAR and Color Denoising",
+    "license": "Apache-2.0 (project)",
+    "url": "https://github.com/JingyunLiang/SwinIR/blob/main/LICENSE"
+  },
+  {
+    "kind": "Model",
+    "name": "Real-ESRGAN x4plus",
+    "license": "BSD-3-Clause (project)",
+    "url": "https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE"
+  },
+  {
     "kind": "Engine",
     "name": "ComfyUI",
     "license": "GPL-3.0",

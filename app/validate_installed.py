@@ -30,6 +30,7 @@ def main():
     parser.add_argument("--train", action="store_true")
     parser.add_argument("--sd15", action="store_true")
     parser.add_argument("--managed-cpu", action="store_true")
+    parser.add_argument("--restore-models", type=Path)
     args = parser.parse_args()
     config = read()
     if not SETTINGS.is_file():
@@ -48,6 +49,12 @@ def main():
             }))
         if args.sd15:
             stack.enter_context(patch("studio_runtime.read", return_value={**config, "models": str(Path(temp) / "models")}))
+        if args.restore_models:
+            stack.enter_context(patch("studio_runtime.read", return_value={
+                **config, "profile": "existing", "main": args.main, "python": args.python,
+                "memory": "balanced", "accelerator": "auto", "device": "",
+                "roots": [{"path": str(args.restore_models.resolve()), "category": "library"}, *config["roots"]],
+            }))
         runtime = stack.enter_context(create_runtime(Path(temp) / "jobs"))
         permissions = ("network", "filesystemExternal", "manageResources")
         actor = runtime.authenticate(runtime.create_client("ImageStudio hardware smoke", permissions)["token"])
@@ -58,7 +65,7 @@ def main():
             actual = runtime.wait(actor, job["jobId"], timeout=timeout)
             summary = {"state": actual["state"], "error": actual["error"], "outputs": actual["outputs"]}
             print(json.dumps(summary, ensure_ascii=False), flush=True)
-            suffix = "-sd15" if args.sd15 else "-managed-cpu" if args.managed_cpu else ""
+            suffix = "-sd15" if args.sd15 else "-managed-cpu" if args.managed_cpu else "-restore" if args.restore_models else ""
             (report / (name + suffix + ".json")).write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
             if actual["state"] != "Completed":
                 for path in Path(actual["workspace"]).rglob("*.log"):
@@ -71,6 +78,31 @@ def main():
             outcome = invoke("inspect_backend", {"profile": "managed"}, 200)
             assert any(device["type"] == "cpu" for device in outcome["outputs"]["devices"])
             invoke("release_memory", {"profile": "managed", "stop": True}, 40)
+            return
+
+        if args.restore_models:
+            inventory = invoke("inspect_backend", {"profile": "existing"}, 200)
+            assert inventory["outputs"]["adaptiveRestoration"], inventory["outputs"]
+            image_file = Path(temp) / "compression-test.jpg"
+            image = Image.new("RGB", (768, 512), "#334866")
+            draw = ImageDraw.Draw(image)
+            for x in range(24, 748, 17):
+                draw.line((x, 16, x - 20, 480), fill="#e0b578", width=2)
+            draw.ellipse((240, 115, 552, 424), fill="#42afd5", outline="#faf2d8", width=3)
+            image.save(image_file, quality=20)
+            params = {"profile": "existing", "image": str(image_file), "engine": "adaptive", "scale": 2,
+                      "deblock_model": "006_colorCAR_DFWB_s126w7_SwinIR-M_jpeg20.pth",
+                      "upscale_model": "RealESRGAN_x4plus.pth",
+                      "enhance_model": "005_colorDN_DFWB_s128w8_SwinIR-M_noise25.pth"}
+            restored = invoke("restore_image", params, 420)
+            asset = restored["outputs"]["assets"][0]
+            assert (asset["width"], asset["height"]) == (1536, 1024)
+            (report / "restoration-source.jpg").write_bytes(image_file.read_bytes())
+            (report / "restoration-result.png").write_bytes(Path(asset["file"]).read_bytes())
+            log = Path(restored["workspace"]) / "logs" / "comfy-engine.log"
+            if log.is_file():
+                (report / "restoration-gpu.log").write_bytes(log.read_bytes())
+            invoke("release_memory", {"profile": "existing", "stop": True}, 45)
             return
 
         if args.sd15:

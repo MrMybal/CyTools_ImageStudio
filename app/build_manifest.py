@@ -106,6 +106,30 @@ ASSET = obj(dict(file=str_("Job-owned absolute path."), name=str_(), node=str_()
                  width={"type": "integer"}, height={"type": "integer"}), ["file", "name", "node", "mimeType"])
 RESULT = obj(dict(promptId=str_(), workflow=str_("Effective API graph."), history=str_("ComfyUI history."),
                   assets=arr(ASSET, 1024), seed={"type": "integer"}), ["promptId", "workflow", "history", "assets"])
+RESTORE = obj(dict(
+    **PROFILE, **TIME, image=IMAGE,
+    deblock_model=str_("Exact single-image 1x model for JPEG artifacts."),
+    upscale_model=str_("Exact super-resolution model name from inspect_backend."),
+    enhance_model=str_("Exact single-image 1x model for denoising or detail enhancement."),
+    scale=num(1.0, 0.25, 8., description="Output scale, unless both output dimensions are specified."),
+    width=num(0, 0, 16384, description="Output width in pixels, or zero for scale."),
+    height=num(0, 0, 16384, description="Output height in pixels, or zero for scale."),
+    resize_method=enum(["bicubic", "bilinear", "lanczos", "area", "nearest-exact"], "bicubic"),
+    sharpen=num(0., 0., 1., description="Optional ComfyUI sharpening strength."),
+    sharpen_radius=num(1, 1, 31), sharpen_sigma=num(1., 0.1, 10.),
+    engine=enum(["auto", "adaptive", "standard"], "auto"),
+    tile_size=num(0, 0, 4096, multipleOf=64, description="Tile edge in pixels. Use 0 for automatic or at least 128."),
+    overlap=num(32, 0, 128, description="Feathered tile overlap in pixels."),
+    memory_percent=num(75, 20, 95, description="Fraction of free accelerator memory after its reserve, in percent."),
+    precision=enum(["auto", "fp32", "fp16", "bf16"], "auto"),
+    device_output=enum(["auto", "cpu", "accelerator"], "auto"),
+), ["image"])
+RESTORE_RESULT = obj({**RESULT["properties"], "restoration": obj({
+    "sourceWidth": {"type": "integer"}, "sourceHeight": {"type": "integer"},
+    "targetWidth": {"type": "integer"}, "targetHeight": {"type": "integer"},
+    "engine": enum(["adaptive", "standard"]), "device": str_("Selected ComfyUI device."),
+}, ["sourceWidth", "sourceHeight", "targetWidth", "targetHeight", "engine", "device"])},
+    [*RESULT["required"], "restoration"])
 MODEL_RESULT = obj(dict(file=str_("Persistent model path."), category=str_(), bytes={"type": "integer"},
                         sha256Verified={"type": "boolean"}), ["file", "category", "bytes", "sha256Verified"])
 OPEN = {"type": "object"}
@@ -122,13 +146,13 @@ def operation(key, title, description, inputs, outputs, permissions=(), progress
 def build():
     path = Path(__file__).with_name("CyTool.json")
     data = dict(schemaVersion=1, protocolVersion="1.0", id="cy.tools.imagestudio",
-                name="CyTools_ImageStudio", version="0.1.0", vendor="Cyberalien", author="Cyberalien",
+                name="CyTools_ImageStudio", version="0.2.0", vendor="Cyberalien", author="Cyberalien",
                 description="AI image generation and editing with local or remote ComfyUI, an inpainting canvas, ControlNet, LoRA training, and MCP automation.",
                 license="AGPL-3.0-only", licenseUrl="https://spdx.org/licenses/AGPL-3.0-only.html",
                 repository="https://github.com/MrMybal/CyTools_ImageStudio",
                 executable="runtime/python/Scripts/python.exe app/tool.py", standaloneExecutable="CyTools_ImageStudio.exe",
                 categories=["image"], tags=["ComfyUI", "image-generation", "ControlNet", "LoRA"],
-                capabilities=["jobs", "cancellation", "text-to-image", "image-to-image", "inpainting", "workflow", "lora-training"],
+                capabilities=["jobs", "cancellation", "text-to-image", "image-to-image", "inpainting", "workflow", "lora-training", "image-restoration"],
                 backends=[], interfaces=["ImGui", "CLI", "JSONL", "HTTP", "MCP"],
                 platforms=[dict(os=os, architecture="x64", status="Experimental", computeBackends=["CPU", "CUDA"])
                            for os in ("Windows", "Linux")],
@@ -144,6 +168,8 @@ def build():
                                              ["name", "parameters", "basis"]), 10000)}, ["candidates"]), NET),
         operation("generate", "Generate image", "Run text-to-image, image-to-image or inpainting with LoRA and ControlNet. Use the family and exact installed components from inspect_backend.",
                   GENERATION, RESULT, NET + FS, True),
+        operation("restore_image", "Restore image", "Reduce compression artifacts, upscale with a neural model, and enhance or sharpen in a single ComfyUI workflow.",
+                  RESTORE, RESTORE_RESULT, NET + FS, True),
         operation("inspect_workflow", "Inspect workflow", "Read node classes, missing nodes and widget values.", obj(SOURCE, **HAS_SOURCE), OPEN, NET + FS),
         operation("run_workflow", "Run workflow", "Submit a ComfyUI workflow with input overrides or automatic image uploads.", WORKFLOW, RESULT, NET + FS, True),
         operation("train_lora", "Train LoRA", "Train from captioned images using native nodes on an ImageStudio-launched ComfyUI.", TRAIN, RESULT, NET + FS, True),

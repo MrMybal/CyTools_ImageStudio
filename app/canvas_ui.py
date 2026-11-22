@@ -9,6 +9,7 @@ from PIL import Image, ImageDraw, ImageOps
 
 import cyui
 from cyui_modules.canvas import Canvas, CanvasState
+from restoration import MAX_PIXELS
 from settings import DATA
 
 
@@ -45,6 +46,7 @@ class ImageCanvas:
         self.overlay = Texture()
         self.path = None
         self.size = (0, 0)
+        self.original_size = (0, 0)
         self.mask = None
         self.mask_path = ""
         self.undo = deque(maxlen=5)
@@ -58,13 +60,16 @@ class ImageCanvas:
     def load(self, path):
         path = Path(path)
         with Image.open(path) as source:
-            if source.width * source.height > 40_000_000:
-                raise ValueError("Image exceeds 40 megapixels.")
+            if source.width * source.height > MAX_PIXELS:
+                raise ValueError("Image exceeds 96 megapixels.")
+            rotated = source.getexif().get(274, 1) in (5, 6, 7, 8)
+            original_size = source.size[::-1] if rotated else source.size
+            source.thumbnail((3072, 3072))
             preview = ImageOps.exif_transpose(source).convert("RGB")
-            preview.thumbnail((3072, 3072))
         self.image.set(preview)
         self.path = path
         self.size = preview.size
+        self.original_size = original_size
         self.mask = Image.new("L", self.size)
         self.mask_path = ""
         self.undo.clear()
@@ -85,6 +90,7 @@ class ImageCanvas:
 
     def reset(self):
         self.path = None
+        self.original_size = (0, 0)
         self.mask = None
         self.mask_path = ""
         self.undo.clear()

@@ -15,6 +15,8 @@ from advanced_ui import Panel
 from canvas_ui import ImageCanvas
 from cytools_core.transports.http import make_server
 from generation_config import recipe, save as save_recipe
+from cytools_core import CyToolError
+from restoration import resolution
 from settings import CATEGORIES, DATA, endpoint, read, save
 from studio_runtime import create_runtime
 from ui_common import configure_generation, journal, label, options_panel, preferences, tr
@@ -42,6 +44,11 @@ FIELD_LABELS = {
     "existing_lora": "Continue from LoRA",
     "checkpoint_depth": "Checkpoint depth", "lora_dtype": "LoRA precision", "loss_function": "Loss function",
     "bypass_mode": "Adapter hooks for quantized models", "quantized_backward": "Quantized backward",
+    "scale": "Output scale", "sharpen": "Sharpen strength", "resize_method": "Resize method",
+    "sharpen_radius": "Sharpen radius", "sharpen_sigma": "Sharpen sigma",
+    "engine": "Restoration engine", "tile_size": "Tile size", "overlap": "Tile overlap",
+    "memory_percent": "Available memory budget (%)", "precision": "Inference precision",
+    "device_output": "Intermediate image memory",
 }
 
 
@@ -128,7 +135,7 @@ class Studio:
 
     def restore(self, value):
         operation = value["operationId"]
-        if operation not in ("generate", "run_workflow", "train_lora"):
+        if operation not in ("generate", "run_workflow", "train_lora", "restore_image"):
             self.advanced.restore(value)
             return
         self.operation = operation
@@ -137,12 +144,13 @@ class Studio:
         self.forms[operation].update(value["parameters"])
         if value["parameters"].get("profile"):
             self.profile = value["parameters"]["profile"]
-        self.force_tab = {"generate": "Studio", "run_workflow": "Workflows", "train_lora": "LoRA training"}[operation]
-        if operation == "generate":
+        self.force_tab = {"generate": "Studio", "run_workflow": "Workflows", "train_lora": "LoRA training",
+                          "restore_image": "Restoration"}[operation]
+        if operation in ("generate", "restore_image"):
             file = value["parameters"].get("image")
             if file:
                 self.source.load(file)
-                if value["parameters"].get("mask"):
+                if operation == "generate" and value["parameters"].get("mask"):
                     self.source.load_mask(value["parameters"]["mask"])
                 self.canvas_output = False
             else:
@@ -157,6 +165,8 @@ class Studio:
                 data["image"] = str(self.source.path)
             if data["mode"] == "inpaint":
                 data["mask"] = self.source.save_mask() or data.get("mask", "")
+        if operation == "restore_image" and self.source.path:
+            data["image"] = str(self.source.path)
         if operation == "run_workflow" and data.get("graph"):
             data.pop("file", None)
         return {key: value for key, value in data.items() if value != "" or key in ("prompt", "negative")}
@@ -171,7 +181,7 @@ class Studio:
             self.last_poll = 0
             self.error = ""
             self.message = ""
-            if preferences.values["autosave_generation"] and operation in ("generate", "train_lora", "run_workflow"):
+            if preferences.values["autosave_generation"] and operation in ("generate", "train_lora", "run_workflow", "restore_image"):
                 item = recipe(self.runtime.descriptor, operation, params, job_id=job["jobId"])
                 save_recipe(DATA / "configurations/autosave" / (job["jobId"] + ".json"), item)
         except Exception as exc:
@@ -200,13 +210,17 @@ class Studio:
                 self.message = tr("No matching model recipe on this server.")
         elif operation == "inspect_workflow":
             self.inspection = result
-        elif operation in ("generate", "run_workflow", "train_lora"):
+        elif operation in ("generate", "run_workflow", "train_lora", "restore_image"):
             self.result_job = job
             self.results = result["assets"]
             self.result_index = next((index for index, asset in enumerate(self.results) if asset["mimeType"].startswith("image/")), -1)
             if self.result_index >= 0:
-                self.show_result(self.result_index)
-                self.force_tab = "Studio"
+                try:
+                    self.show_result(self.result_index)
+                except (OSError, ValueError) as error:
+                    self.canvas_output = False
+                    self.error = str(error)
+                self.force_tab = "Restoration" if operation == "restore_image" else "Studio"
         elif operation in ("import_model", "download_model"):
             self.message = result["file"]
 
@@ -279,7 +293,7 @@ class Studio:
                 except ValueError:
                     form[name] = entry
 
-    def canvas_panel(self):
+    def canvas_panel(self, *, allow_mask=True):
         source = self.source
         mode = self.forms["generate"]["mode"]
         if imgui.small_button(label("Open image")):
@@ -309,7 +323,7 @@ class Studio:
                 source.load(asset["file"])
                 self.forms["generate"].pop("mask", None)
                 self.canvas_output = False
-                if self.forms["generate"]["mode"] == "txt2img":
+                if allow_mask and self.forms["generate"]["mode"] == "txt2img":
                     self.forms["generate"]["mode"] = "img2img"
             imgui.same_line()
             if imgui.small_button(label("Save image")):
@@ -319,7 +333,7 @@ class Studio:
                     shutil.copyfile(asset["file"], filename)
             imgui.same_line()
             imgui.text(f"{asset['width']} × {asset['height']}")
-        paint = not self.canvas_output and mode == "inpaint" and source.path is not None
+        paint = allow_mask and not self.canvas_output and mode == "inpaint" and source.path is not None
         if paint:
             if imgui.small_button(label("Load mask")):
                 mask = dialog("askopenfilename")
@@ -376,17 +390,20 @@ class Studio:
 
     def generation(self):
         self.operation = "generate"
+        self.canvas_workspace(self.generation_inspector)
+
+    def canvas_workspace(self, controls, *, allow_mask=True):
         width = imgui.get_content_region_avail().x
         inspector = min(max(345, width * 0.31), max(345, width - 250))
         imgui.begin_child("canvas", (max(160, width - inspector - 10), 0))
         try:
-            self.canvas_panel()
+            self.canvas_panel(allow_mask=allow_mask)
         finally:
             imgui.end_child()
         imgui.same_line()
         imgui.begin_child("generation", (0, 0), imgui.ChildFlags_.borders)
         try:
-            self.generation_inspector()
+            controls()
         finally:
             imgui.end_child()
 
@@ -435,6 +452,65 @@ class Studio:
         self.rows("loras", "LoRA", 12, lambda: {"name": "", "model_strength": 1., "clip_strength": 1.}, self.lora_row)
         self.rows("controls", "ControlNet", 8, lambda: {"model": "", "image": "", "preprocess": "none",
                   "strength": 1., "start": 0., "end": 1., "low": 0.4, "high": 0.8}, self.control_row)
+
+    def restoration(self):
+        self.operation = "restore_image"
+        self.canvas_workspace(self.restoration_inspector, allow_mask=False)
+
+    def restoration_inspector(self):
+        operation = "restore_image"
+        p = self.forms[operation]
+        cyui.section_title(tr("Restore image"))
+        available = self.options("upscale_models")
+        recommended = {}
+        for model in self.library:
+            field = model.get("restorationRole")
+            if field:
+                name = next((name for name in available if Path(name).name == model["download"]["filename"]), "")
+                if name:
+                    recommended[field] = name
+        if recommended and imgui.small_button(label("Use recommended installed models")):
+            p.update(recommended)
+            if "upscale_model" in recommended and p["scale"] == 1 and not p["width"] and not p["height"]:
+                p["scale"] = 2.0
+        for field, title in (("deblock_model", "Compression artifact model"),
+                             ("upscale_model", "Super-resolution model"),
+                             ("enhance_model", "Detail enhancement model")):
+            imgui.text(tr(title))
+            imgui.set_next_item_width(-1)
+            p[field] = self.named("##" + field, p.get(field, ""), "upscale_models")
+        cyui.text_dim(tr("Artifact removal and enhancement use 1× models."))
+        self.field(operation, "scale")
+        if self.source.path:
+            try:
+                width, height = resolution(p, self.source.original_size)
+                sw, sh = self.source.original_size
+                cyui.text_dim(f"{sw} × {sh}  →  {width} × {height}")
+            except CyToolError:
+                cyui.text_dim(tr("Check the output dimensions."))
+        self.field(operation, "sharpen")
+        with cyui.scoped_disabled(self.active is not None or self.source.path is None):
+            if cyui.primary_button(label("Run restoration"), (-1, 0)):
+                self.submit(operation)
+        if imgui.collapsing_header(label("Output and sharpening")):
+            cyui.text_dim(tr("Set both dimensions to zero for proportional scale."))
+            for field in ("width", "height", "resize_method", "sharpen_radius", "sharpen_sigma"):
+                imgui.set_next_item_width(135)
+                self.field(operation, field)
+        if imgui.collapsing_header(label("Accelerator and memory")):
+            imgui.set_next_item_width(135)
+            self.field(operation, "engine")
+            info = self.inventory.get(self.profile)
+            if info and not info.get("adaptiveRestoration"):
+                cyui.text_dim(tr("This server exposes standard restoration. Adaptive controls require the ImageStudio node."))
+            if p["engine"] != "standard":
+                cyui.text_dim(tr("A tile size of zero adapts to available memory."))
+                for field in ("tile_size", "overlap", "memory_percent", "precision", "device_output"):
+                    imgui.set_next_item_width(135)
+                    if field == "tile_size":
+                        _, p[field] = imgui.input_int(label("Restoration tile size"), p[field], step=64, step_fast=512)
+                    else:
+                        self.field(operation, field)
 
     def workflows(self):
         self.operation = "run_workflow"
@@ -651,11 +727,15 @@ class Studio:
             config["roots"].pop(removed)
         cyui.text_dim(tr("Search folders are referenced in place by engines launched here."))
         cyui.section_title(tr("RAM and VRAM"))
-        config["memory"] = choose("Memory profile", config["memory"], ["balanced", "low", "minimum", "cpu"],
-                                  [tr("Balanced"), tr("Low VRAM"), tr("Minimum VRAM"), "CPU"])
+        config["memory"] = choose("Memory profile", config["memory"], ["balanced", "performance", "low", "minimum", "cpu"],
+                                  [tr("Balanced"), tr("Performance"), tr("Low VRAM"), tr("Minimum VRAM"), "CPU"])
         if config["memory"] != "cpu":
-            _, config["reserve"] = imgui.slider_float(label("Reserved VRAM (GiB)"), config["reserve"], 0, 12)
-            _, config["device"] = imgui.input_text(label("CUDA device index (blank = default)"), config["device"])
+            _, config["reserve"] = imgui.slider_float(label("Reserved VRAM (GiB)"), config["reserve"], 0, 32)
+            config["accelerator"] = choose("Existing installation accelerator", config["accelerator"], ["auto", "directml"],
+                                           [tr("Auto"), "DirectML"])
+            device_label = ("DirectML device index (blank = default)" if config["accelerator"] == "directml" and
+                            config["profile"] == "existing" else "CUDA device index (blank = default)")
+            _, config["device"] = imgui.input_text(label(device_label), config["device"])
         _, config["release"] = imgui.checkbox(label("Unload weights after every job"), config["release"])
         with cyui.scoped_disabled(bool(self.active)):
             if imgui.button(label("Save connection and model settings")):
@@ -755,6 +835,7 @@ class Studio:
             self.export()
         if imgui.begin_tab_bar("##studio-tabs"):
             self.tab("Studio", self.generation)
+            self.tab("Restoration", self.restoration)
             self.tab("Workflows", self.workflows)
             self.tab("Models", self.model_library)
             self.tab("LoRA training", self.training)
