@@ -15,10 +15,10 @@ AI image generation and editing with local or remote ComfyUI, an inpainting canv
 
 ## Quick start on Windows x64
 
-Install Python 3.11 or newer and obtain the Windows [CyToolsCore platform wheel](app/README.md#cytoolscore-platform-wheel) for version 0.12.0. From the repository root, run the installer and open the included Windows launcher.
+Install Python 3.11 or newer and obtain the Windows [CyToolsCore platform wheel](app/README.md#cytoolscore-platform-wheel) for version 0.14.1. From the repository root, run the installer and open the included Windows launcher.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\app\Install.ps1 -CoreWheel C:\path\to\cytools_core-0.12.0-py3-none-win_amd64.whl
+powershell -ExecutionPolicy Bypass -File .\app\Install.ps1 -CoreWheel C:\path\to\cytools_core-0.14.1-py3-none-win_amd64.whl
 .\CyTools_ImageStudio.exe
 ```
 

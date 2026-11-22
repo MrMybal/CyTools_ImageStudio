@@ -4,7 +4,7 @@ Studio de génération et de retouche d’images par IA avec ComfyUI local ou di
 
 ImageStudio est distribué sous [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). Les licences des composants tiers figurent dans [LICENCES](LICENCES/SOURCES.txt).
 
-Sous Windows, ouvrir **CyTools_ImageStudio.exe** une fois les dépendances installées. Le studio utilise CyUI pour l’interface et CyToolsCore 0.12.0 avec CyMCPSDK pour les jobs, la CLI et le service MCP. La procédure pour un nouveau poste figure en bas de cette page.
+Sous Windows, ouvrir **CyTools_ImageStudio.exe** une fois les dépendances installées. Le studio utilise CyUI pour l’interface et CyToolsCore 0.14.1 avec CyMCPSDK pour les jobs, la CLI et le service MCP. La procédure pour un nouveau poste figure en bas de cette page.
 
 ## Choisir ComfyUI
 
@@ -72,13 +72,28 @@ Pour les moteurs lancés par le studio, **Options** propose le calcul CPU, plusi
 
 ## Installation sur une autre machine
 
-Sur Windows x64, installer Python 3.11 ou supérieur et récupérer le [wheel natif Windows de CyToolsCore 0.12.0](app/README.md#cytoolscore-platform-wheel). Depuis la racine du dépôt, lancer les commandes suivantes.
+Sur Windows x64, installer Python 3.11 ou supérieur et récupérer le [wheel natif Windows de CyToolsCore 0.14.1](app/README.md#cytoolscore-platform-wheel). Depuis la racine du dépôt, lancer les commandes suivantes.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\app\Install.ps1 -CoreWheel C:\chemin\vers\cytools_core-0.12.0-py3-none-win_amd64.whl
+powershell -ExecutionPolicy Bypass -File .\app\Install.ps1 -CoreWheel C:\chemin\vers\cytools_core-0.14.1-py3-none-win_amd64.whl
 .\CyTools_ImageStudio.exe
 ```
 
 Pour Linux x64, utiliser `sh app/install_linux.sh /chemin/vers/le-wheel-linux.whl`, puis `sh CyTools_ImageStudio.sh`. Linux demande un environnement graphique et les bibliothèques OpenGL requises par Dear ImGui. Le lancement Linux reste à valider.
 
 [Couverture et vérifications](app/CapabilityCoverage.md) · [Installation développeur](app/README.md)
+
+## Modèles partagés avec CyModelHub
+
+Installez [CyModelHub](https://github.com/MrMybal/CyModelHub) séparément pour partager
+les modèles sur cet ordinateur. Au démarrage, l’application enregistre les modèles
+persistants qu’elle détecte. Un modèle compatible et vérifié peut être utilisé à son
+emplacement actuel. Ouvrez **Options → Modèles partagés** pour consulter la dernière
+synchronisation, voir les erreurs ou actualiser le catalogue. Les modèles existants
+restent utilisables si le Hub est indisponible.
+
+Dans la CLI ou via MCP, utilisez `model_hub_sync_status` pour consulter le résultat,
+`model_hub_sync` pour actualiser et `model_hub_check` pour vérifier la disponibilité
+et l’intégrité d’un modèle.
+
+La réutilisation des fichiers téléchargés exige un SHA-256 correspondant. Pour une connexion ComfyUI distante, configurez les modèles sur le serveur.
