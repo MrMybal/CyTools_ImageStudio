@@ -39,7 +39,8 @@ def prepare_image(context, source, name, mode, *, max_pixels=40_000_000):
             if pixels * 12 > psutil.virtual_memory().available:
                 raise CyToolError("InsufficientMemory", "There is not enough host RAM to decode this image safely.",
                                   recoverable=True)
-            if image.format not in {"PNG", "JPEG", "WEBP", "BMP", "TIFF"}:
+            # MPO: multi-picture JPEG (camera and Ultra HDR photos); the first frame is used.
+            if image.format not in {"PNG", "JPEG", "MPO", "WEBP", "BMP", "TIFF"}:
                 raise ValueError("Unsupported image format.")
             target = context.path(f"prepared/{name}.png")
             ImageOps.exif_transpose(image).convert(mode).save(target)
@@ -72,8 +73,11 @@ def result_assets(client, context, history):
                          "mimeType": mimetypes.guess_type(name)[0] or "application/octet-stream",
                          "name": Path(item["filename"]).name}
                 if suffix in IMAGE_SUFFIXES:
-                    with Image.open(destination) as image:
-                        asset.update(width=image.width, height=image.height)
+                    try:
+                        with Image.open(destination) as image:
+                            asset.update(width=image.width, height=image.height)
+                    except (UnidentifiedImageError, OSError) as error:
+                        raise CyToolError("InvalidOutput", f"ComfyUI returned an unreadable image: {error}") from error
                 result.append(asset)
     return result
 
@@ -399,3 +403,4 @@ def import_model(context, p):
                 "sha256Verified": False}
     finally:
         pending.unlink(missing_ok=True)
+        lock.close()

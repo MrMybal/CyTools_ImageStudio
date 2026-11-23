@@ -153,6 +153,11 @@ def apply_on_startup():
         (UPDATES / "previous.txt").write_text(backup.name, encoding="ascii")
     finally:
         lock.close()
+    if sys.platform == "win32":
+        # os.execv does not quote arguments on Windows: a path with a space would be split.
+        import subprocess
+        subprocess.Popen([sys.executable, *sys.argv], close_fds=True)
+        raise SystemExit(0)
     os.execv(sys.executable, [sys.executable, *sys.argv])
 
 
@@ -164,15 +169,24 @@ _job = ""
 
 
 def draw(studio):
+    """Update controls; the caller provides the surrounding card."""
     from imgui_bundle import imgui
     from ui_common import label, tr
     import cyui
+    import studio_layout as layout
 
     global _pool, _future, _result, _staged, _job
-    if not imgui.collapsing_header(label("Application updates")):
-        return
-    _, studio.config["update_repo"] = imgui.input_text(label("GitHub repository (owner/name)"),
-                                                       studio.config.get("update_repo", ""))
+    layout.hint(tr("Releases are verified (size, SHA256, identity and version) before staging. "
+                   "The previous version is kept for restoration."))
+    cyui.space(4)
+    with layout.form("##updates-form") as table:
+        if table:
+            layout.row("GitHub repository (owner/name)")
+            studio.config["update_repo"] = layout.text_input("update-repo", studio.config.get("update_repo", ""),
+                                                             "owner/name")
+            layout.row("Installed version")
+            imgui.align_text_to_frame_padding()
+            imgui.text_unformatted(load_manifest(APP / "CyTool.json")["version"])
     if _pool is None:
         _pool = ThreadPoolExecutor(max_workers=1)
     if _future and _future.done():
@@ -188,19 +202,25 @@ def draw(studio):
             studio.error = str(error)
         finally:
             _future = None
-    with cyui.scoped_disabled(bool(_future)):
-        if imgui.button(label("Check GitHub release")):
+    cyui.space(4)
+    with cyui.scoped_disabled(bool(_future) or not studio.config.get("update_repo", "").strip()):
+        if cyui.button(label("Check GitHub release"), "outline"):
             _job = "check"
             _future = _pool.submit(check, studio.config.get("update_repo", "").strip())
         if _result:
             imgui.same_line()
-            if imgui.button(label("Download and verify update")):
+            if cyui.button(label("Download and verify update"), "primary"):
                 _job = "stage"
                 _future = _pool.submit(stage, _result)
-    if _staged and imgui.button(label("Apply on next launch")):
+    if _future:
+        cyui.space(4)
+        cyui.progress_bar(-1.0)
+    if _staged and cyui.button(label("Apply on next launch"), "success"):
         schedule(_staged)
         studio.message = tr("Restart ImageStudio to apply the update.")
     previous = UPDATES / "previous.txt"
-    if previous.is_file() and imgui.button(label("Restore previous version on next launch")):
-        schedule(previous.read_text(encoding="ascii"))
-        studio.message = tr("Restart ImageStudio to restore the previous version.")
+    if previous.is_file():
+        cyui.space(4)
+        if cyui.button(label("Restore previous version on next launch"), "ghost"):
+            schedule(previous.read_text(encoding="ascii"))
+            studio.message = tr("Restart ImageStudio to restore the previous version.")

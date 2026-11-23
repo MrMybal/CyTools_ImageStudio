@@ -195,6 +195,14 @@ def workflow(document, info):
 
 def convert_ui(document, info):
     """Convert standard graphs. The frontend API export is authoritative for extensions."""
+    try:
+        return _convert_ui(document, info)
+    except (KeyError, IndexError, TypeError, AttributeError) as error:
+        # A malformed editor document must surface as a workflow error, not a crash.
+        raise CyToolError("InvalidWorkflow", f"The editor workflow is malformed ({type(error).__name__}: {error}).") from error
+
+
+def _convert_ui(document, info):
     if document.get("definitions", {}).get("subgraphs"):
         raise CyToolError("ApiExportRequired", "Export this subgraph from ComfyUI using Save (API Format).")
     nodes = {str(node["id"]): node for node in document["nodes"]}
@@ -235,7 +243,7 @@ def convert_ui(document, info):
                 kind_value = spec[0]
                 if not (isinstance(kind_value, list) or kind_value in ("INT", "FLOAT", "STRING", "BOOLEAN", "COMBO")):
                     continue
-                if len(spec) > 1 and spec[1].get("forceInput") and name not in attached:
+                if len(spec) > 1 and isinstance(spec[1], dict) and spec[1].get("forceInput") and name not in attached:
                     continue
                 if name in values and name not in attached:
                     continue
@@ -245,7 +253,13 @@ def convert_ui(document, info):
                     break
                 if name not in values:
                     values[name] = value
-                if name in ("seed", "noise_seed", "rand_seed") and len(spec) > 1 and spec[1].get("control_after_generate"):
+                # The frontend stores a "control after generate" widget value after INT seeds, either
+                # when the input declares it or, without a declaration, for the classic seed names.
+                options = spec[1] if len(spec) > 1 and isinstance(spec[1], dict) else {}
+                control = options.get("control_after_generate")
+                if control is None:
+                    control = kind_value == "INT" and name in ("seed", "noise_seed", "rand_seed")
+                if control:
                     next(remaining, None)
             if any(value not in ("fixed", "randomize", "increment", "decrement", "image") for value in remaining):
                 raise CyToolError("ApiExportRequired", f"Node {kind} has frontend-only widgets. Use Save (API Format).")

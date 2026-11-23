@@ -106,29 +106,48 @@ class Journal:
         from ui_common import raw,label,tr
         ui=raw();opened,_=ui.begin_tab_item(label('Application log'),flags=ui.TabItemFlags_.set_selected if self.test else 0)
         if not opened:return
-        try:
-            choices=sorted(set((self.root/'data/logs').glob('*.log*'))|self.files,key=str)
-            if self.selected not in choices:choices.insert(0,self.selected)
-            changed,index=ui.combo(label('Log file'),choices.index(self.selected),[str(p.relative_to(self.root)) if p.is_relative_to(self.root) else str(p) for p in choices])
-            if changed:self.selected=choices[index];self.text=self.read()
-            _,self.paused=ui.checkbox(label('Pause log refresh'),self.paused);ui.same_line()
-            if ui.button(label('Refresh log')):self.text=self.read()
+        try:self.draw_body()
+        finally:ui.end_tab_item()
+    def draw_body(self):
+        """Log viewer content, usable inside a tab or a CyUI page."""
+        from ui_common import raw,label,tr
+        ui=raw()
+        import cyui
+        choices=sorted(set((self.root/'data/logs').glob('*.log*'))|self.files,key=str)
+        if self.selected not in choices:choices.insert(0,self.selected)
+        names=[str(p.relative_to(self.root)) if p.is_relative_to(self.root) else str(p) for p in choices]
+        if cyui.begin_toolbar('##log-tools'):
+            ui.align_text_to_frame_padding();cyui.text_dim(tr('Log file'));ui.same_line()
+            changed,index=cyui.combo('##log-file',choices.index(self.selected),names,cyui.dp(320))
+            if changed:self.selected=choices[index];self.text=self.read();self.refreshed=time.monotonic()
+            cyui.toolbar_separator()
+            _,self.paused=cyui.toggle_switch(tr('Pause refresh')+'##pause',self.paused)
             ui.same_line()
-            if ui.button(label('Copy entire log')) and not (self.copy_thread and self.copy_thread.is_alive()):
+            if cyui.icon_button(cyui.icon.refresh if cyui.icons_available() else 'R',tr('Refresh log')):
+                self.text=self.read();self.refreshed=time.monotonic()
+            ui.same_line()
+            if cyui.icon_button(cyui.icon.copy if cyui.icons_available() else 'C',tr('Copy entire log')) and not (self.copy_thread and self.copy_thread.is_alive()):
                 selected=self.selected
                 def copy():self.copy_result=self.read(selected,full=True)
                 self.copy_thread=threading.Thread(target=copy,daemon=True);self.copy_thread.start()
-            if self.copy_result is not None:ui.set_clipboard_text(self.copy_result);self.copy_result=None
-            ui.text_wrapped(tr('Select text and press Ctrl+C. Ctrl+A selects all. Refresh pauses while selecting.'))
-            if not self.paused and not self.focus:self.text=self.read()
-            ui.input_text_multiline('##standalone-log',self.text,ui.ImVec2(-1,max(180,ui.get_content_region_avail().y-20)),flags=ui.InputTextFlags_.read_only)
-            self.focus=ui.is_item_active()
-            if self.test:
-                self.frames+=1
-                if self.frames==3:
-                    # Exercise native clipboard, restoring the user's previous value.
-                    text=self.read(full=True);old=ui.get_clipboard_text();ui.set_clipboard_text(text);assert ui.get_clipboard_text()==text;ui.set_clipboard_text(old)
-        finally:ui.end_tab_item()
+        cyui.end_toolbar()
+        if self.copy_result is not None:
+            ui.set_clipboard_text(self.copy_result);self.copy_result=None;cyui.notify(tr('Copied'),'success')
+        cyui.space(4)
+        # Re-reading up to 8 MiB every frame stalls rendering; refresh twice a second.
+        if not self.paused and not self.focus and time.monotonic()-getattr(self,'refreshed',0.)>.5:
+            self.text=self.read();self.refreshed=time.monotonic()
+        hint=tr('Select text and press Ctrl+C. Ctrl+A selects all. Refresh pauses while selecting.')
+        room=ui.get_content_region_avail().y-ui.get_text_line_height_with_spacing()-cyui.dp(6)
+        with cyui.scoped_font(cyui.mono_font()):
+            ui.input_text_multiline('##standalone-log',self.text,ui.ImVec2(-1.17549435e-38,max(180,room)),flags=ui.InputTextFlags_.read_only)
+        self.focus=ui.is_item_active()
+        cyui.text_faint(hint)
+        if self.test:
+            self.frames+=1
+            if self.frames==3:
+                # Exercise native clipboard, restoring the user's previous value.
+                text=self.read(full=True);old=ui.get_clipboard_text();ui.set_clipboard_text(text);assert ui.get_clipboard_text()==text;ui.set_clipboard_text(old)
 
 _journal=None
 def install(root):

@@ -8,7 +8,14 @@ from settings import DATA
 def main():
     try:
         from updates import apply_on_startup
-        apply_on_startup()
+        try:
+            apply_on_startup()
+        except Exception:
+            # A pending update that cannot be applied now (runtime busy, folder locked) must not
+            # prevent the installed version from starting; it is retried at the next launch.
+            report = DATA / "logs" / "update-error.log"
+            report.parent.mkdir(parents=True, exist_ok=True)
+            report.write_text(traceback.format_exc(), encoding="utf-8")
         from studio_ui import main as run
         run()
     except Exception:

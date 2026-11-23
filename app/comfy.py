@@ -10,6 +10,10 @@ import websocket
 from cytools_core import CyToolError
 
 TIMEOUT = (5, 25)
+# Drain bounds: an unreachable server or an interrupt that never takes effect must not
+# hold the sequential runtime forever.
+DRAIN_UNREACHABLE_SECONDS = 120.0
+DRAIN_INTERRUPT_SECONDS = 180.0
 
 
 class Client:
@@ -91,27 +95,44 @@ class Client:
 
     def drain(self, prompt_id, context):
         """Keep Core's reservation until the accepted prompt has actually left the queue."""
-        interrupted = False
+        interrupted = None
         deleted = False
         warned = False
+        lost = None
         while self.alive():
             try:
                 state = self.queue_state(prompt_id)
+                lost = None
                 if not state:
                     return
                 if state == "queue_pending" and not deleted:
                     self.json("/queue", {"delete": [prompt_id]})
                     deleted = True
-                if state == "queue_running" and not interrupted and self.targeted:
+                if state == "queue_running" and interrupted is None and self.targeted:
                     self.json("/interrupt", {"prompt_id": prompt_id})
-                    interrupted = True
+                    interrupted = time.monotonic()
                 elif state == "queue_running" and not self.targeted and not warned:
                     context.log("Waiting for the external prompt to finish. This profile has no targeted interrupt.")
                     warned = True
-            except (CyToolError, ValueError):
+                if (interrupted is not None and self.owned
+                        and time.monotonic() - interrupted > DRAIN_INTERRUPT_SECONDS):
+                    # connected() stops the owned engine on this code, which ends the prompt for certain.
+                    raise CyToolError("SubmissionUncertain", "ComfyUI did not stop the interrupted prompt.",
+                                      recoverable=True)
+            except (CyToolError, ValueError) as error:
+                if getattr(error, "code", "") == "SubmissionUncertain":
+                    raise
+                lost = lost or time.monotonic()
                 if not warned:
                     context.log("ComfyUI connection lost. Waiting to confirm the prompt has stopped.", level="Warning")
                     warned = True
+                if time.monotonic() - lost > DRAIN_UNREACHABLE_SECONDS:
+                    if self.owned:
+                        raise CyToolError("SubmissionUncertain", "ComfyUI stopped responding while cancelling.",
+                                          recoverable=True) from error
+                    context.log("ComfyUI stayed unreachable; the job ends without confirmation that the "
+                                "server stopped its prompt.", level="Warning")
+                    return
             time.sleep(0.6)
 
     def run(self, prompt, context, deadline_seconds):

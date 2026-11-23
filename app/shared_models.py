@@ -30,6 +30,11 @@ def detect_local_models():
     return [{'path': path, 'verify': 'hashes'} for path in sorted(paths)]
 
 
+# Last verified shared location per (sha256, filename). A transient CyModelHub outage must not
+# drop a path that still exists: that would change the engine signature and restart ComfyUI.
+_resolved = {}
+
+
 def shared_catalog_paths(config):
     result = {}
     base = Path(config['models']).expanduser()
@@ -39,7 +44,11 @@ def shared_catalog_paths(config):
         category, name = download.get('category'), download.get('filename')
         if not category or not name or (base/category/name).is_file():
             continue
+        key = (download.get('sha256'), name)
         path = assets.shared_file(download.get('sha256'), filename=name)
+        if path is None and key in _resolved and _resolved[key].is_file():
+            path = _resolved[key]
         if path is not None:
+            _resolved[key] = Path(path)
             result.setdefault(category, []).append(str(path.parent))
     return result

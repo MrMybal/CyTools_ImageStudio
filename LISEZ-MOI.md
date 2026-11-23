@@ -8,7 +8,7 @@ Sous Windows, ouvrir **CyTools_ImageStudio.exe** une fois les dépendances insta
 
 ## Choisir ComfyUI
 
-Dans **Options → Connexions ComfyUI**, choisir le moteur par défaut puis enregistrer. Le moteur du studio se lance au premier job.
+Dans **Options → Connexions**, choisir le moteur par défaut puis cliquer sur **Enregistrer les réglages**. Le moteur du studio se lance au premier job.
 
 | Moteur | Réglage |
 | --- | --- |
@@ -19,13 +19,13 @@ Dans **Options → Connexions ComfyUI**, choisir le moteur par défaut puis enre
 
 ## Réutiliser les modèles du PC
 
-Dans **Options → Dossiers de recherche de modèles**, ajouter autant de dossiers que nécessaire. Le type **Bibliothèque de modèles ComfyUI** détecte les catégories sous un dossier `models` ou à la racine sélectionnée. Pour un dossier propre à un autre logiciel, choisir sa catégorie, par exemple `checkpoints`, `diffusion_models`, `loras` ou `controlnet`.
+Dans **Options → Dossiers de modèles**, ajouter autant de dossiers que nécessaire. Le type **Bibliothèque de modèles ComfyUI** détecte les catégories sous un dossier `models` ou à la racine sélectionnée. Pour un dossier propre à un autre logiciel, choisir sa catégorie, par exemple `checkpoints`, `diffusion_models`, `loras` ou `controlnet`.
 
 Les moteurs lancés par le studio lisent les modèles à leurs emplacements actuels. La **Bibliothèque d’écriture** reçoit les téléchargements et les LoRA que vous décidez d’y installer. Les serveurs externes exposent leurs propres chemins de recherche. Enregistrer les réglages puis cliquer sur **Actualiser les modèles**.
 
 Pour utiliser Qwen Image Edit, sélectionner **Image vers image**, puis **Suggérer des modèles installés**. La recette nécessite le modèle de diffusion, l’encodeur de texte et le VAE compatibles.
 
-L’application est livrée sans poids. L’onglet **Modèles** propose des fichiers Stable Diffusion, FLUX.1 et Qwen Image vérifiés par SHA256, ainsi qu’un téléchargement par URL HTTPS. Pour les modèles sous accès contrôlé, acceptez d’abord les conditions du fournisseur. Un jeton Hugging Face saisi dans le studio dure le temps de la session.
+L’application est livrée sans poids. La page **Modèles** propose des fichiers Stable Diffusion, FLUX.1 et Qwen Image vérifiés par SHA256, ainsi qu’un téléchargement par URL HTTPS. Pour les modèles sous accès contrôlé, acceptez d’abord les conditions du fournisseur. Un jeton Hugging Face saisi dans le studio dure le temps de la session.
 
 ## Générer, retoucher et entraîner
 
@@ -88,7 +88,7 @@ Pour Linux x64, utiliser `sh app/install_linux.sh /chemin/vers/le-wheel-linux.wh
 Installez [CyModelHub](https://github.com/MrMybal/CyModelHub) séparément pour partager
 les modèles sur cet ordinateur. Au démarrage, l’application enregistre les modèles
 persistants qu’elle détecte. Un modèle compatible et vérifié peut être utilisé à son
-emplacement actuel. Ouvrez **Options → Modèles partagés** pour consulter la dernière
+emplacement actuel. Ouvrez **Options → Stockage des installations → Modèles partagés** pour consulter la dernière
 synchronisation, voir les erreurs ou actualiser le catalogue. Les modèles existants
 restent utilisables si le Hub est indisponible.
 

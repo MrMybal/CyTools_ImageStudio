@@ -53,6 +53,10 @@ class ImageCanvas:
         self.dirty = False
         self.mask_changed = False
         self.fit = True
+        # Keep the image fitted while the layout settles or the window is resized, until the
+        # user zooms or pans it.
+        self.auto_fit = True
+        self.fitted_size = None
         self.last = None
         self.brush = 34
         self.erase = False
@@ -128,12 +132,15 @@ class ImageCanvas:
     def draw(self, *, paint=False, empty="No image"):
         with Canvas("##image-canvas", self.state, size=(0, 0)) as canvas:
             if self.path is None:
-                width = imgui.calc_text_size(empty).x
-                center = (canvas.top[0] + (canvas.size[0] - width) / 2, canvas.top[1] + canvas.size[1] / 2)
-                canvas.draw.add_text(center, cyui.palette().textDim, empty)
+                self.draw_empty(canvas, empty)
                 return
-            if self.fit:
+            io = imgui.get_io()
+            if canvas.hovered and (io.mouse_wheel or self.state.panning):
+                self.auto_fit = False
+            if self.fit or (self.auto_fit and canvas.size != self.fitted_size):
                 self.state.view.fit((0, 0), self.size, canvas.size)
+                self.fitted_size = canvas.size
+                self.auto_fit = True
                 self.fit = False
             view = self.state.view
             top, bottom = view.screen((0, 0), canvas.top), view.screen(self.size, canvas.top)
@@ -148,6 +155,26 @@ class ImageCanvas:
                 self.overlay.set(layer)
                 self.dirty = False
             canvas.draw.add_image(self.overlay.ref(), top, bottom)
+
+    @staticmethod
+    def draw_empty(canvas, empty):
+        """Centred empty state: a title, an optional message and an optional icon glyph."""
+        title, message, glyph = (empty, "", "") if isinstance(empty, str) else (tuple(empty) + ("", ""))[:3]
+        p = cyui.palette()
+        middle = canvas.top[1] + canvas.size[1] / 2
+        left, right = canvas.top[0], canvas.top[0] + canvas.size[0]
+
+        def centred(text, y, colour, font=None, factor=1.0):
+            with cyui.scoped_font(font, factor):
+                width = imgui.calc_text_size(text).x
+                canvas.draw.add_text(imgui.get_font(), imgui.get_font_size(),
+                                     imgui.ImVec2((left + right - width) / 2, y), colour, text)
+
+        if glyph:
+            centred(glyph, middle - cyui.dp(78), p.textFaint, cyui.ui_font(), 2.6)
+        centred(title, middle - cyui.dp(14), p.textDim, cyui.bold_font(), 1.15)
+        if message:
+            centred(message, middle + cyui.dp(12), p.textFaint)
 
     def stroke(self, canvas, top, bottom):
         if not (canvas.hovered and all(0 <= canvas.mouse[i] < self.size[i] for i in (0, 1))):

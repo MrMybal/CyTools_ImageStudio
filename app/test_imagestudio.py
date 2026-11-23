@@ -256,6 +256,38 @@ class ImageStudioTests(unittest.TestCase):
                 self.assertFalse(result.exists())
                 self.assertTrue(source.exists())
 
+    def test_editor_seed_control_widget_and_malformed_documents(self):
+        info = {"KSampler": node(seed=["INT", {"default": 0}], steps=["INT", {"default": 20}]),
+                "Noise": node(value=["INT", {"control_after_generate": True}], scale=["FLOAT", {}])}
+        doc = {"nodes": [{"id": 1, "type": "KSampler", "widgets_values": [42, "randomize", 30]},
+                         {"id": 2, "type": "Noise", "widgets_values": [7, "fixed", 0.5]}], "links": []}
+        prompt = graphs.workflow(doc, info)
+        self.assertEqual(prompt["1"]["inputs"], {"seed": 42, "steps": 30})
+        self.assertEqual(prompt["2"]["inputs"], {"value": 7, "scale": 0.5})
+        for broken in ({"nodes": [{"id": 1}], "links": []},
+                       {"nodes": [{"id": 1, "type": "KSampler", "inputs": [{"name": "seed", "link": 9}]}],
+                        "links": [[9, 5, 0, 1, 0, "INT"]]}):
+            with self.assertRaises(CyToolError) as caught:
+                graphs.workflow(broken, info)
+            self.assertIn(caught.exception.code, ("InvalidWorkflow", "MissingNodes"))
+
+    def test_drain_gives_up_on_an_unreachable_external_server(self):
+        logs = []
+        class Context:
+            def log(self, message, **_kw):
+                logs.append(message)
+        client = Client("http://127.0.0.1:9", targeted=True)
+        clock = iter(range(0, 10_000, 30))
+        with patch.object(Client, "queue_state", side_effect=CyToolError("ComfyUnavailable", "down")),                 patch("comfy.time.sleep"), patch("comfy.time.monotonic", side_effect=lambda: float(next(clock))):
+            client.drain("prompt", Context())
+        self.assertTrue(any("unreachable" in message for message in logs))
+        owned = Client("http://127.0.0.1:9", owned=True)
+        clock = iter(range(0, 10_000, 30))
+        with patch.object(Client, "queue_state", side_effect=CyToolError("ComfyUnavailable", "down")),                 patch("comfy.time.sleep"), patch("comfy.time.monotonic", side_effect=lambda: float(next(clock))):
+            with self.assertRaises(CyToolError) as caught:
+                owned.drain("prompt", Context())
+        self.assertEqual(caught.exception.code, "SubmissionUncertain")
+
     def test_targeted_interrupt_holds_until_engine_stops(self):
         with endpoint_fixture() as (server, url):
             server.hold = True

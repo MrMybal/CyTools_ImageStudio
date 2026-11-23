@@ -22,11 +22,11 @@ powershell -ExecutionPolicy Bypass -File .\app\Install.ps1 -CoreWheel C:\path\to
 .\CyTools_ImageStudio.exe
 ```
 
-1. In **Options → ComfyUI connections**, choose an installed ComfyUI, an existing server, or the managed installation. Git is required to install the managed engine.
-2. In **Options → Model search folders**, add an existing ComfyUI library or assign a standalone folder to a category such as checkpoints or LoRAs. Save the settings and select **Refresh models**. An external server uses its own libraries.
+1. In **Options → Connections**, choose an installed ComfyUI, an existing server, or the managed installation. Git is required to install the managed engine.
+2. In **Options → Model folders**, add an existing ComfyUI library or assign a standalone folder to a category such as checkpoints or LoRAs. Select **Save settings**, then **Refresh models** in the top bar. An external server uses its own libraries.
 3. In **Studio**, select a task and model. Use **Suggest installed models** to find a matching recipe, or choose the components explicitly.
 
-The repository includes the Windows launcher and application source. The installer creates a private Python environment. Models are supplied through existing libraries or downloads in the **Models** tab. The Linux launcher and setup script are documented in the [French guide](LISEZ-MOI.md#installation-sur-une-autre-machine).
+The repository includes the Windows launcher and application source. The installer creates a private Python environment. Models are supplied through existing libraries or downloads on the **Models** page. The Linux launcher and setup script are documented in the [French guide](LISEZ-MOI.md#installation-sur-une-autre-machine).
 
 ## MCP
 
@@ -36,7 +36,7 @@ Clients can call `op_inspect_backend` and `op_suggest_models`, then submit `op_g
 
 ## Image restoration and Colab
 
-In **Restoration**, open a photo, select the models for the stages you need, then set an output scale or exact size. The bundled ComfyUI node adapts the tile size to free memory on the selected PyTorch device. It can use FP16 or BF16 when available and reduce the tile size after an out-of-memory error. **Options → RAM and VRAM → Performance** keeps models resident on an ImageStudio-launched accelerator when post-job unloading is turned off.
+In **Restoration**, open a photo, select the models for the stages you need, then set an output scale or exact size. The bundled ComfyUI node adapts the tile size to free memory on the selected PyTorch device. It can use FP16 or BF16 when available and reduce the tile size after an out-of-memory error. The **Performance** profile in **Options → Memory** keeps models resident on an ImageStudio-launched accelerator when post-job unloading is turned off.
 
 The [Colab notebook](app/ImageStudio_Colab.ipynb) uses the same restoration operation from notebook cells with the NVIDIA GPU assigned to the session. It can use a native Linux x64 CyToolsCore wheel or build one from a matching source checkout. An A100 is available only when assigned by Colab. [Colab GPU availability](https://research.google.com/colaboratory/faq.html)
 

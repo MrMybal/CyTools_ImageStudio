@@ -18,7 +18,9 @@ ROOT = APP.parent
 from standalone_log import install as install_standalone_log
 journal = install_standalone_log(ROOT)
 PREFERENCES = ROOT / 'data/settings/ui-preferences.json'
-DEFAULTS = {'language': 'en', 'theme': 'dark', 'font_scale': 1.0, 'autosave_generation': False}
+DEFAULTS = {'language': 'en', 'theme': 'dark', 'density': 'comfortable', 'font_scale': 1.0, 'autosave_generation': False}
+# Legacy names (dark/light/classic) and the CyUI theme keys are both accepted.
+THEMES = ('dark', 'light', 'classic', 'mid-grey', 'light-grey', 'amber-night', 'violet', 'navy')
 
 def read(path, default):
     try: return json.loads(path.read_text(encoding='utf-8-sig'))
@@ -30,7 +32,8 @@ class Preferences:
         stored = read(self.path, {})
         self.values = {**DEFAULTS, **(stored if isinstance(stored, dict) else {})}
         if self.values['language'] not in ('en', 'fr'): self.values['language'] = 'en'
-        if self.values['theme'] not in ('dark', 'light', 'classic'): self.values['theme'] = 'dark'
+        if self.values['theme'] not in THEMES: self.values['theme'] = 'dark'
+        if self.values.get('density') not in ('compact', 'comfortable'): self.values['density'] = 'comfortable'
         if not isinstance(self.values.get('autosave_generation'),bool): self.values['autosave_generation']=False
         try: self.values['font_scale'] = min(1.6, max(.8, float(self.values['font_scale'])))
         except (TypeError, ValueError): self.values['font_scale'] = 1.0
@@ -354,8 +357,8 @@ imgui = ImGuiFacade()
 
 def apply_style():
     native = raw()
-    {'dark': native.style_colors_dark, 'light': native.style_colors_light,
-     'classic': native.style_colors_classic}[preferences.values['theme']]()
+    {'light': native.style_colors_light, 'light-grey': native.style_colors_light,
+     'classic': native.style_colors_classic}.get(preferences.values['theme'], native.style_colors_dark)()
     style = native.get_style()
     if hasattr(style, 'font_scale_main'): style.font_scale_main = preferences.values['font_scale']
     else: native.get_io().font_global_scale = preferences.values['font_scale']
@@ -394,7 +397,7 @@ def options_panel():
     native.text(tr('Interface preferences'))
     changed,index=native.combo(label('Language'),('en','fr').index(preferences.values['language']),['English','Français'])
     if changed: preferences.values['language']=('en','fr')[index]; preferences.save()
-    changed,index=native.combo(label('Theme'),('dark','light','classic').index(preferences.values['theme']),[tr('Dark'),tr('Light'),tr('Classic')])
+    changed,index=native.combo(label('Theme'),('dark','light','classic').index(preferences.values['theme']) if preferences.values['theme'] in ('dark','light','classic') else 0,[tr('Dark'),tr('Light'),tr('Classic')])
     if changed: preferences.values['theme']=('dark','light','classic')[index]; preferences.save(); apply_style()
     changed,scale=native.slider_float(label('Text size'),preferences.values['font_scale'],.8,1.6,'%.2fx')
     if changed: preferences.values['font_scale']=scale; preferences.save(); apply_style()
