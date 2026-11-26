@@ -18,8 +18,6 @@ from cytools_core.storage import RuntimeLock
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 import graphs
-import zml_flux
-import zml_sd15
 from engine import Engine, install, installed_paths
 from installation_ui import configure as configure_storage
 from settings import CATEGORIES, DATA, ROOT, read
@@ -134,7 +132,6 @@ def create_runtime(data_dir, **options):
     runtime.configure_inputs(DATA / "inputs", fields={
         "generate": ["image", "mask", "controls.*.image"], "run_workflow": ["file", "uploads.*.file"],
         "inspect_workflow": ["file"], "train_lora": ["dataset.*.image"], "import_model": ["file"],
-        "inpaint_sd15_zml": ["image", "mask"], "generate_flux_canny_zml": ["image"],
     })
     engine = Engine()
     runtime.register_worker("comfyui", engine)
@@ -143,10 +140,6 @@ def create_runtime(data_dir, **options):
         config = read()
         return {"defaultProfile": config["profile"], "managedInstalled": bool(installed_paths()),
                 "existingConfigured": bool(config["main"] and config["python"]), "ownedEngineRunning": engine.running(),
-                "fluxZmlConfigured": bool(zml_flux.config_path()),
-                "fluxCannyZmlConfigured": bool(zml_flux.config_path(canny=True)),
-                "sd15ZmlConfigured": bool(zml_sd15.config_path()),
-                "sd15InpaintZmlConfigured": bool(zml_sd15.config_path(inpaint=True)),
                 "externalConfigured": [key for key, value in config["profiles"].items() if value["url"]],
                 "modelsDirectory": config["models"], "modelSearchPaths": config["roots"],
                 "memoryProfile": config["memory"], "vramReserveGiB": config["reserve"]}
@@ -277,10 +270,6 @@ def create_runtime(data_dir, **options):
                 "install_engine": lambda ctx, p: install(ctx, p["compute"])}
     for name, handler in handlers.items():
         runtime.register(name, handler)
-    runtime.register("generate_flux_zml", zml_flux.generate)
-    runtime.register("generate_flux_canny_zml", zml_flux.generate_canny)
-    runtime.register("generate_sd15_zml", zml_sd15.generate)
-    runtime.register("inpaint_sd15_zml", zml_sd15.inpaint)
     register_operations(runtime)
     register_storage(runtime, ROOT)
     return runtime

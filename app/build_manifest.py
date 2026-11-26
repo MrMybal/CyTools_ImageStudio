@@ -106,63 +106,6 @@ ASSET = obj(dict(file=str_("Job-owned absolute path."), name=str_(), node=str_()
                  width={"type": "integer"}, height={"type": "integer"}), ["file", "name", "node", "mimeType"])
 RESULT = obj(dict(promptId=str_(), workflow=str_("Effective API graph."), history=str_("ComfyUI history."),
                   assets=arr(ASSET, 1024), seed={"type": "integer"}), ["promptId", "workflow", "history", "assets"])
-FLUX_LORA = obj(dict(
-    name=str_("Relative .safetensors path in the configured FLUX LoRA directory.", minLength=1, maxLength=300),
-    strength=num(1.0, -8.0, 8.0, description="Denoiser LoRA strength. Zero disables the adapter."),
-), ["name"])
-FLUX_GENERATION = obj(dict(
-    prompt=str_("Text prompt for FLUX.1 Schnell.", minLength=1, maxLength=20000, **{"x-cy-kind": "MultilineString"}),
-    width=num(512, 16, 1024, multipleOf=16), height=num(512, 16, 1024, multipleOf=16),
-    steps=num(4, 1, 50), text_tokens=num(256, 2, 512),
-    seed=num(-1, -1, 2147483647, description="Use -1 for a random seed returned in the job outputs."),
-    decoder=enum(["vae", "taef1"], "vae", "Use the official VAE or the optional TAEF1 preview decoder."),
-    loras=arr(FLUX_LORA, 12, default=True),
-), ["prompt"])
-FLUX_RESULT = obj(dict(
-    assets=arr(ASSET, 1, minimum=1), seed={"type": "integer"}, steps={"type": "integer"},
-    decoder=enum(["vae", "taef1"]),
-    storage=enum(["e4m3", "e4m3_scaled"], description="Storage of the denoiser weights used by ZML."),
-    loras=arr(obj(dict(name=str_(), strength={"type": "number"}, modules={"type": "integer", "minimum": 0}),
-                  ["name", "strength", "modules"]), 12),
-    placement=obj(dict(backend=enum(["cuda"]), pjrt=enum(["iree_cuda"]), device=str_(),
-                       shards={"type": "integer", "const": 1}), ["backend", "pjrt", "device", "shards"]),
-), ["assets", "seed", "steps", "decoder", "placement"])
-FLUX_CANNY_GENERATION = obj({
-    **{key: value for key, value in FLUX_GENERATION["properties"].items() if key not in ("decoder", "loras")},
-    "prompt": str_("Text prompt for FLUX.1 Canny Dev.", minLength=1, maxLength=20000,
-                   **{"x-cy-kind": "MultilineString"}),
-    "image": {**IMAGE, "description": "Source image for Canny edge conditioning."},
-    "steps": num(50, 1, 50), "text_tokens": num(512, 2, 512),
-    "guidance": num(30.0, 0.0, 100.0, description="Distilled guidance strength."),
-    "canny_low": num(50, 0, 255, description="Lower Canny edge threshold."),
-    "canny_high": num(200, 0, 255, description="Upper Canny edge threshold."),
-}, ["prompt", "image"])
-FLUX_CANNY_RESULT = obj({
-    **{key: value for key, value in FLUX_RESULT["properties"].items() if key != "loras"},
-    "decoder": enum(["vae"]), "profile": enum(["canny_dev"]),
-    "guidance": {"type": "number"}, "canny_low": {"type": "integer"}, "canny_high": {"type": "integer"},
-}, [*FLUX_RESULT["required"], "storage", "profile", "guidance", "canny_low", "canny_high"])
-SD15_GENERATION = obj(dict(
-    prompt=str_("Text prompt for Stable Diffusion 1.5.", minLength=1, maxLength=20000,
-                **{"x-cy-kind": "MultilineString"}),
-    negative=dict(str_("Negative prompt.", maxLength=20000, **{"x-cy-kind": "MultilineString"}), default=""),
-    width=num(512, 64, 512, multipleOf=64), height=num(512, 64, 512, multipleOf=64),
-    steps=num(25, 1, 100), guidance=num(7.5, 1.0, 20.0),
-    seed=num(-1, -1, 2147483647, description="Use -1 for a random seed returned in the job outputs."),
-), ["prompt"])
-SD15_RESULT = obj(dict(
-    assets=arr(ASSET, 1, minimum=1), seed={"type": "integer"}, steps={"type": "integer"},
-    guidance={"type": "number"}, scheduler=enum(["ddim"]), placement=FLUX_RESULT["properties"]["placement"],
-), ["assets", "seed", "steps", "guidance", "scheduler", "placement"])
-SD15_INPAINT = obj(dict(
-    **{key: value for key, value in SD15_GENERATION["properties"].items() if key not in ("width", "height")},
-    image=IMAGE, mask={**IMAGE, "description": "Same-size grayscale mask. Values of 128 or greater are edited."},
-    strength=num(1.0, 0.01, 1.0, description="Fraction of DDIM steps from the starting image."),
-), ["prompt", "image", "mask"])
-SD15_INPAINT_RESULT = obj(dict(**SD15_RESULT["properties"], strength={"type": "number"},
-                               effective_steps={"type": "integer"}),
-                          [*SD15_RESULT["required"], "strength", "effective_steps"])
-ZML_CUDA_PLATFORMS = [dict(os="Windows", architecture="x64", status="Experimental", computeBackends=["CUDA"])]
 MODEL_RESULT = obj(dict(file=str_("Persistent model path."), category=str_(), bytes={"type": "integer"},
                         sha256Verified={"type": "boolean"}), ["file", "category", "bytes", "sha256Verified"])
 OPEN = {"type": "object"}
@@ -186,7 +129,7 @@ def build():
                 executable="runtime/python/Scripts/python.exe app/tool.py", standaloneExecutable="CyTools_ImageStudio.exe",
                 categories=["image"], tags=["ComfyUI", "image-generation", "ControlNet", "LoRA"],
                 capabilities=["jobs", "cancellation", "text-to-image", "image-to-image", "inpainting", "workflow", "lora-training"],
-                backends=[dict(id="zml-cuda", name="ZML CUDA", platforms=ZML_CUDA_PLATFORMS)], interfaces=["ImGui", "CLI", "JSONL", "HTTP", "MCP"],
+                backends=[], interfaces=["ImGui", "CLI", "JSONL", "HTTP", "MCP"],
                 platforms=[dict(os=os, architecture="x64", status="Experimental", computeBackends=["CPU", "CUDA"])
                            for os in ("Windows", "Linux")],
                 runtimeRequirements=[], concurrency=dict(policy="Sequential", maxWorkers=1))
@@ -201,30 +144,6 @@ def build():
                                              ["name", "parameters", "basis"]), 10000)}, ["candidates"]), NET),
         operation("generate", "Generate image", "Run text-to-image, image-to-image or inpainting with LoRA and ControlNet. Use the family and exact installed components from inspect_backend.",
                   GENERATION, RESULT, NET + FS, True),
-        dict(operation("generate_flux_zml", "Generate with FLUX.1 Schnell",
-                       "Generate an image with a configured local FLUX.1 Schnell ZML bundle on Windows x64 CUDA.",
-                       FLUX_GENERATION, FLUX_RESULT, progress=True),
-             supportedBackends=["zml-cuda"], platforms=ZML_CUDA_PLATFORMS,
-             resourceRequirements={"ramBytes": 8 * 2**30, "vramBytes": {"auto": 16 * 2**30},
-                                   "gpu": {"required": True, "computeBackends": ["CUDA"]}}),
-        dict(operation("generate_flux_canny_zml", "Generate with FLUX.1 Canny Dev",
-                       "Generate an image from a prompt and the edges of a source image with local ZML CUDA.",
-                       FLUX_CANNY_GENERATION, FLUX_CANNY_RESULT, FS, True),
-             supportedBackends=["zml-cuda"], platforms=ZML_CUDA_PLATFORMS,
-             resourceRequirements={"ramBytes": 8 * 2**30, "vramBytes": {"auto": 16 * 2**30},
-                                   "gpu": {"required": True, "computeBackends": ["CUDA"]}}),
-        dict(operation("generate_sd15_zml", "Generate with Stable Diffusion 1.5",
-                       "Generate an image with a configured Stable Diffusion 1.5 FP32 ZML bundle on Windows x64 CUDA.",
-                       SD15_GENERATION, SD15_RESULT, progress=True),
-             supportedBackends=["zml-cuda"], platforms=ZML_CUDA_PLATFORMS,
-             resourceRequirements={"ramBytes": 8 * 2**30, "vramBytes": {"auto": 10 * 2**30},
-                                   "gpu": {"required": True, "computeBackends": ["CUDA"]}}),
-        dict(operation("inpaint_sd15_zml", "Inpaint with Stable Diffusion 1.5",
-                       "Edit the masked region of an image with the Stable Diffusion 1.5 Inpainting ZML bundle.",
-                       SD15_INPAINT, SD15_INPAINT_RESULT, FS, True),
-             supportedBackends=["zml-cuda"], platforms=ZML_CUDA_PLATFORMS,
-             resourceRequirements={"ramBytes": 8 * 2**30, "vramBytes": {"auto": 10 * 2**30},
-                                   "gpu": {"required": True, "computeBackends": ["CUDA"]}}),
         operation("inspect_workflow", "Inspect workflow", "Read node classes, missing nodes and widget values.", obj(SOURCE, **HAS_SOURCE), OPEN, NET + FS),
         operation("run_workflow", "Run workflow", "Submit a ComfyUI workflow with input overrides or automatic image uploads.", WORKFLOW, RESULT, NET + FS, True),
         operation("train_lora", "Train LoRA", "Train from captioned images using native nodes on an ImageStudio-launched ComfyUI.", TRAIN, RESULT, NET + FS, True),
@@ -236,9 +155,6 @@ def build():
         operation("install_engine", "Install ComfyUI", "Provision the pinned ComfyUI and its private PyTorch without model weights.",
                   obj(dict(compute=enum(["cuda", "cpu"], "cuda"))), OPEN, NET + FS, True),
     ]
-    for op in data["operations"]:
-        if op["id"] in ("generate", "generate_flux_zml", "generate_flux_canny_zml", "generate_sd15_zml", "inpaint_sd15_zml", "run_workflow", "train_lora", "release_memory"):
-            op["exclusiveGroups"] = ["image-engine"]
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

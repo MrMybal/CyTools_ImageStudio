@@ -7,7 +7,6 @@ AI image generation and editing with local or remote ComfyUI, an inpainting canv
 ## Features
 
 - Create images from text, use an image as a starting point, or paint a mask on the CyUI canvas for inpainting.
-- Generate with local ZML CUDA using the FLUX.1 Schnell E4M3 bundle on Windows x64. [Set up native FLUX](app/README.md#native-flux1-schnell)
 - Add LoRA adapters and ControlNet inputs. Train a LoRA from captioned images on a compatible ComfyUI engine launched by ImageStudio.
 - Launch a managed ComfyUI installation, reuse an existing installation, or connect to an HTTP(S) server. Import ComfyUI workflows and adjust their inputs before running them.
 - Reference model directories across multiple drives. The download catalog includes Stable Diffusion, FLUX.1, and Qwen Image components. The selected ComfyUI server determines which models and nodes can run.
