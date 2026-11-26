@@ -8254,5 +8254,137 @@
   "Copy job and outputs": {
     "en": "Copy job and outputs",
     "fr": "Copier le job et ses sorties"
+  },
+  "Generate with FLUX.1 Canny Dev": {
+    "en": "Generate with FLUX.1 Canny Dev",
+    "fr": "Générer avec FLUX.1 Canny Dev"
+  },
+  "Generate an image from a prompt and the edges of a source image with local ZML CUDA.": {
+    "en": "Generate an image from a prompt and the edges of a source image with local ZML CUDA.",
+    "fr": "Générer une image à partir d’un prompt et des contours d’une image source avec ZML CUDA en local."
+  },
+  "Text prompt for FLUX.1 Canny Dev.": {
+    "en": "Text prompt for FLUX.1 Canny Dev.",
+    "fr": "Prompt pour FLUX.1 Canny Dev."
+  },
+  "Source image for Canny edge conditioning.": {
+    "en": "Source image for Canny edge conditioning.",
+    "fr": "Image source pour le conditionnement par contours Canny."
+  },
+  "Distilled guidance strength.": {
+    "en": "Distilled guidance strength.",
+    "fr": "Intensité du guidage distillé."
+  },
+  "Lower Canny edge threshold.": {
+    "en": "Lower Canny edge threshold.",
+    "fr": "Seuil bas des contours Canny."
+  },
+  "Upper Canny edge threshold.": {
+    "en": "Upper Canny edge threshold.",
+    "fr": "Seuil haut des contours Canny."
+  },
+  "The lower Canny threshold must be smaller than the upper threshold.": {
+    "en": "The lower Canny threshold must be smaller than the upper threshold.",
+    "fr": "Le seuil bas de Canny doit être inférieur au seuil haut."
+  },
+  "Use a PNG, JPEG or WebP control image.": {
+    "en": "Use a PNG, JPEG or WebP control image.",
+    "fr": "Utilisez une image de contrôle PNG, JPEG ou WebP."
+  },
+  "Generating with FLUX.1 Canny Dev": {
+    "en": "Generating with FLUX.1 Canny Dev",
+    "fr": "Génération avec FLUX.1 Canny Dev"
+  },
+  "Inpaint with Stable Diffusion 1.5": {
+    "en": "Inpaint with Stable Diffusion 1.5",
+    "fr": "Retoucher avec Stable Diffusion 1.5"
+  },
+  "Edit the masked region of an image with the Stable Diffusion 1.5 Inpainting ZML bundle.": {
+    "en": "Edit the masked region of an image with the Stable Diffusion 1.5 Inpainting ZML bundle.",
+    "fr": "Retoucher la zone masquée d’une image avec Stable Diffusion 1.5 Inpainting dans ZML."
+  },
+  "Same-size grayscale mask. Values of 128 or greater are edited.": {
+    "en": "Same-size grayscale mask. Values of 128 or greater are edited.",
+    "fr": "Masque en niveaux de gris aux mêmes dimensions. Les valeurs de 128 ou plus sont retouchées."
+  },
+  "Fraction of DDIM steps from the starting image.": {
+    "en": "Fraction of DDIM steps from the starting image.",
+    "fr": "Fraction des pas DDIM appliqués à partir de l’image source."
+  },
+  "Image and mask dimensions must match.": {
+    "en": "Image and mask dimensions must match.",
+    "fr": "L’image et le masque doivent avoir les mêmes dimensions."
+  },
+  "Image dimensions must be multiples of 64 between 64 and 512.": {
+    "en": "Image dimensions must be multiples of 64 between 64 and 512.",
+    "fr": "Les dimensions doivent être des multiples de 64, entre 64 et 512."
+  },
+  "Increase strength or steps to get at least one DDIM step.": {
+    "en": "Increase strength or steps to get at least one DDIM step.",
+    "fr": "Augmentez la force ou le nombre de pas pour exécuter au moins un pas DDIM."
+  },
+  "Generation engine": {
+    "en": "Generation engine",
+    "fr": "Moteur de génération"
+  },
+  "ComfyUI": {
+    "en": "ComfyUI",
+    "fr": "ComfyUI"
+  },
+  "FLUX.1 Schnell (ZML CUDA)": {
+    "en": "FLUX.1 Schnell (ZML CUDA)",
+    "fr": "FLUX.1 Schnell (ZML CUDA)"
+  },
+  "FLUX.1 Schnell generation": {
+    "en": "FLUX.1 Schnell generation",
+    "fr": "Génération FLUX.1 Schnell"
+  },
+  "Text tokens": {
+    "en": "Text tokens",
+    "fr": "Jetons de texte"
+  },
+  "FLUX decoder": {
+    "en": "FLUX decoder",
+    "fr": "Décodeur FLUX"
+  },
+  "Official VAE": {
+    "en": "Official VAE",
+    "fr": "VAE officiel"
+  },
+  "TAEF1 preview": {
+    "en": "TAEF1 preview",
+    "fr": "Aperçu TAEF1"
+  },
+  "FLUX.1 ZML requires Windows x64 and CUDA.": {
+    "en": "FLUX.1 ZML requires Windows x64 and CUDA.",
+    "fr": "FLUX.1 ZML nécessite Windows x64 et CUDA."
+  },
+  "Set IMAGESTUDIO_FLUX_ZML_CONFIG before opening ImageStudio.": {
+    "en": "Set IMAGESTUDIO_FLUX_ZML_CONFIG before opening ImageStudio.",
+    "fr": "Définissez IMAGESTUDIO_FLUX_ZML_CONFIG avant d’ouvrir ImageStudio."
+  },
+  "Enter a prompt.": {
+    "en": "Enter a prompt.",
+    "fr": "Saisissez un prompt."
+  },
+  "Dimensions must be multiples of 16.": {
+    "en": "Dimensions must be multiples of 16.",
+    "fr": "Les dimensions doivent être des multiples de 16."
+  },
+  "Generating with FLUX.1 Schnell": {
+    "en": "Generating with FLUX.1 Schnell",
+    "fr": "Génération avec FLUX.1 Schnell"
+  },
+  "Checking the FLUX.1 image": {
+    "en": "Checking the FLUX.1 image",
+    "fr": "Vérification de l’image FLUX.1"
+  },
+  "Generate with FLUX.1 Schnell": {
+    "en": "Generate with FLUX.1 Schnell",
+    "fr": "Générer avec FLUX.1 Schnell"
+  },
+  "Text prompt for FLUX.1 Schnell.": {
+    "en": "Text prompt for FLUX.1 Schnell.",
+    "fr": "Prompt texte pour FLUX.1 Schnell."
   }
 }

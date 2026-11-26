@@ -17,6 +17,10 @@ Dans **Options → Connexions ComfyUI**, choisir le moteur par défaut puis enre
 | **Serveur local** | Indiquer l’adresse d’une instance en cours, par exemple `http://127.0.0.1:8188`. |
 | **Serveur distant** | Indiquer l’URL de base du serveur ComfyUI. Un proxy HTTPS peut fournir l’authentification par jeton. Les images d’entrée sont envoyées au serveur choisi. |
 
+## FLUX.1 Schnell via ZML
+
+Sous Windows x64 avec CUDA, sélectionner **FLUX.1 Schnell (ZML CUDA)** dans **Studio → Moteur de génération**. Le studio utilise un bundle local Schnell E4M3 préparé par zml_lib. Il génère un PNG à partir du prompt. La configuration de cette installation se fait avant d’ouvrir ImageStudio. [Configurer les poids, le moteur CUDA et la CLI](app/README.md#native-flux1-schnell)
+
 ## Réutiliser les modèles du PC
 
 Dans **Options → Dossiers de recherche de modèles**, ajouter autant de dossiers que nécessaire. Le type **Bibliothèque de modèles ComfyUI** détecte les catégories sous un dossier `models` ou à la racine sélectionnée. Pour un dossier propre à un autre logiciel, choisir sa catégorie, par exemple `checkpoints`, `diffusion_models`, `loras` ou `controlnet`.
@@ -38,7 +42,7 @@ L’application est livrée sans poids. L’onglet **Modèles** propose des fich
 
 ## Connecter un client IA
 
-Dans **Options → MCP**, démarrer le service puis copier son URL dans le client. Le service utilise le profil local Free de CyToolsCore et partage le moteur de la fenêtre. La découverte MCP donne accès à `op_inspect_backend`, `op_suggest_models`, `op_generate`, `op_run_workflow` et `op_train_lora`. Le client suit les jobs avec `cy_get_job` et exporte les fichiers voulus avant `cy_finish_task`.
+Dans **Options → MCP**, démarrer le service puis copier son URL dans le client. Le service utilise le profil local Free de CyToolsCore et partage le moteur de la fenêtre. La découverte MCP donne accès à `op_inspect_backend`, `op_suggest_models`, `op_generate`, `op_generate_flux_zml`, `op_run_workflow` et `op_train_lora`. Le client suit les jobs avec `cy_get_job` et exporte les fichiers voulus avant `cy_finish_task`.
 
 Pour utiliser un serveur MCP stdio autonome, fermer la fenêtre ou utiliser son URL MCP. Depuis le dossier de l’application, la commande stdio est la suivante.
 

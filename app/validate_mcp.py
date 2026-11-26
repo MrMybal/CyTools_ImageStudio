@@ -33,7 +33,9 @@ async def test(python, root):
                 cursor = page.nextCursor
                 if not cursor:
                     break
-            required = {"op_studio_status", "op_suggest_models", "op_generate", "op_run_workflow", "op_train_lora"}
+            required = {"op_studio_status", "op_suggest_models", "op_generate", "op_run_workflow",
+                        "op_train_lora", "op_generate_flux_zml", "op_generate_flux_canny_zml",
+                        "op_generate_sd15_zml", "op_inpaint_sd15_zml"}
             assert required <= tool_names, required - tool_names
             job = result(await session.call_tool("op_studio_status", {"parameters": {}}))
             async with asyncio.timeout(15):

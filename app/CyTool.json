@@ -30,7 +30,22 @@
     "workflow",
     "lora-training"
   ],
-  "backends": [],
+  "backends": [
+    {
+      "id": "zml-cuda",
+      "name": "ZML CUDA",
+      "platforms": [
+        {
+          "os": "Windows",
+          "architecture": "x64",
+          "status": "Experimental",
+          "computeBackends": [
+            "CUDA"
+          ]
+        }
+      ]
+    }
+  ],
   "interfaces": [
     "ImGui",
     "CLI",
@@ -635,7 +650,921 @@
       },
       "canRunAsync": true,
       "canCancel": true,
-      "supportsProgress": true
+      "supportsProgress": true,
+      "exclusiveGroups": [
+        "image-engine"
+      ]
+    },
+    {
+      "id": "generate_flux_zml",
+      "name": "Generate with FLUX.1 Schnell",
+      "description": "Generate an image with a configured local FLUX.1 Schnell ZML bundle on Windows x64 CUDA.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "Text prompt for FLUX.1 Schnell.",
+            "minLength": 1,
+            "maxLength": 20000,
+            "x-cy-kind": "MultilineString"
+          },
+          "width": {
+            "type": "integer",
+            "default": 512,
+            "minimum": 16,
+            "maximum": 1024,
+            "multipleOf": 16
+          },
+          "height": {
+            "type": "integer",
+            "default": 512,
+            "minimum": 16,
+            "maximum": 1024,
+            "multipleOf": 16
+          },
+          "steps": {
+            "type": "integer",
+            "default": 4,
+            "minimum": 1,
+            "maximum": 50
+          },
+          "text_tokens": {
+            "type": "integer",
+            "default": 256,
+            "minimum": 2,
+            "maximum": 512
+          },
+          "seed": {
+            "type": "integer",
+            "default": -1,
+            "minimum": -1,
+            "maximum": 2147483647,
+            "description": "Use -1 for a random seed returned in the job outputs."
+          },
+          "decoder": {
+            "type": "string",
+            "description": "Use the official VAE or the optional TAEF1 preview decoder.",
+            "enum": [
+              "vae",
+              "taef1"
+            ],
+            "default": "vae"
+          },
+          "loras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Relative .safetensors path in the configured FLUX LoRA directory.",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "strength": {
+                  "type": "number",
+                  "default": 1.0,
+                  "minimum": -8.0,
+                  "maximum": 8.0,
+                  "description": "Denoiser LoRA strength. Zero disables the adapter."
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 12,
+            "default": []
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "description": "Job-owned absolute path."
+                },
+                "name": {
+                  "type": "string",
+                  "description": ""
+                },
+                "node": {
+                  "type": "string",
+                  "description": ""
+                },
+                "mimeType": {
+                  "type": "string",
+                  "description": ""
+                },
+                "width": {
+                  "type": "integer"
+                },
+                "height": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "file",
+                "name",
+                "node",
+                "mimeType"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "seed": {
+            "type": "integer"
+          },
+          "steps": {
+            "type": "integer"
+          },
+          "decoder": {
+            "type": "string",
+            "description": "",
+            "enum": [
+              "vae",
+              "taef1"
+            ]
+          },
+          "storage": {
+            "type": "string",
+            "description": "Storage of the denoiser weights used by ZML.",
+            "enum": [
+              "e4m3",
+              "e4m3_scaled"
+            ]
+          },
+          "loras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": ""
+                },
+                "strength": {
+                  "type": "number"
+                },
+                "modules": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "name",
+                "strength",
+                "modules"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 12
+          },
+          "placement": {
+            "type": "object",
+            "properties": {
+              "backend": {
+                "type": "string",
+                "description": "",
+                "enum": [
+                  "cuda"
+                ]
+              },
+              "pjrt": {
+                "type": "string",
+                "description": "",
+                "enum": [
+                  "iree_cuda"
+                ]
+              },
+              "device": {
+                "type": "string",
+                "description": ""
+              },
+              "shards": {
+                "type": "integer",
+                "const": 1
+              }
+            },
+            "required": [
+              "backend",
+              "pjrt",
+              "device",
+              "shards"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "assets",
+          "seed",
+          "steps",
+          "decoder",
+          "placement"
+        ],
+        "additionalProperties": false
+      },
+      "supportedBackends": [
+        "zml-cuda"
+      ],
+      "permissions": [],
+      "resourceRequirements": {
+        "ramBytes": 8589934592,
+        "vramBytes": {
+          "auto": 17179869184
+        },
+        "gpu": {
+          "required": true,
+          "computeBackends": [
+            "CUDA"
+          ]
+        }
+      },
+      "canRunAsync": true,
+      "canCancel": true,
+      "supportsProgress": true,
+      "platforms": [
+        {
+          "os": "Windows",
+          "architecture": "x64",
+          "status": "Experimental",
+          "computeBackends": [
+            "CUDA"
+          ]
+        }
+      ],
+      "exclusiveGroups": [
+        "image-engine"
+      ]
+    },
+    {
+      "id": "generate_flux_canny_zml",
+      "name": "Generate with FLUX.1 Canny Dev",
+      "description": "Generate an image from a prompt and the edges of a source image with local ZML CUDA.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "Text prompt for FLUX.1 Canny Dev.",
+            "minLength": 1,
+            "maxLength": 20000,
+            "x-cy-kind": "MultilineString"
+          },
+          "width": {
+            "type": "integer",
+            "default": 512,
+            "minimum": 16,
+            "maximum": 1024,
+            "multipleOf": 16
+          },
+          "height": {
+            "type": "integer",
+            "default": 512,
+            "minimum": 16,
+            "maximum": 1024,
+            "multipleOf": 16
+          },
+          "steps": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 50
+          },
+          "text_tokens": {
+            "type": "integer",
+            "default": 512,
+            "minimum": 2,
+            "maximum": 512
+          },
+          "seed": {
+            "type": "integer",
+            "default": -1,
+            "minimum": -1,
+            "maximum": 2147483647,
+            "description": "Use -1 for a random seed returned in the job outputs."
+          },
+          "image": {
+            "type": "string",
+            "description": "Source image for Canny edge conditioning.",
+            "minLength": 1,
+            "x-cy-kind": "Image"
+          },
+          "guidance": {
+            "type": "number",
+            "default": 30.0,
+            "minimum": 0.0,
+            "maximum": 100.0,
+            "description": "Distilled guidance strength."
+          },
+          "canny_low": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Lower Canny edge threshold."
+          },
+          "canny_high": {
+            "type": "integer",
+            "default": 200,
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Upper Canny edge threshold."
+          }
+        },
+        "required": [
+          "prompt",
+          "image"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "description": "Job-owned absolute path."
+                },
+                "name": {
+                  "type": "string",
+                  "description": ""
+                },
+                "node": {
+                  "type": "string",
+                  "description": ""
+                },
+                "mimeType": {
+                  "type": "string",
+                  "description": ""
+                },
+                "width": {
+                  "type": "integer"
+                },
+                "height": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "file",
+                "name",
+                "node",
+                "mimeType"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "seed": {
+            "type": "integer"
+          },
+          "steps": {
+            "type": "integer"
+          },
+          "decoder": {
+            "type": "string",
+            "description": "",
+            "enum": [
+              "vae"
+            ]
+          },
+          "storage": {
+            "type": "string",
+            "description": "Storage of the denoiser weights used by ZML.",
+            "enum": [
+              "e4m3",
+              "e4m3_scaled"
+            ]
+          },
+          "placement": {
+            "type": "object",
+            "properties": {
+              "backend": {
+                "type": "string",
+                "description": "",
+                "enum": [
+                  "cuda"
+                ]
+              },
+              "pjrt": {
+                "type": "string",
+                "description": "",
+                "enum": [
+                  "iree_cuda"
+                ]
+              },
+              "device": {
+                "type": "string",
+                "description": ""
+              },
+              "shards": {
+                "type": "integer",
+                "const": 1
+              }
+            },
+            "required": [
+              "backend",
+              "pjrt",
+              "device",
+              "shards"
+            ],
+            "additionalProperties": false
+          },
+          "profile": {
+            "type": "string",
+            "description": "",
+            "enum": [
+              "canny_dev"
+            ]
+          },
+          "guidance": {
+            "type": "number"
+          },
+          "canny_low": {
+            "type": "integer"
+          },
+          "canny_high": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assets",
+          "seed",
+          "steps",
+          "decoder",
+          "placement",
+          "storage",
+          "profile",
+          "guidance",
+          "canny_low",
+          "canny_high"
+        ],
+        "additionalProperties": false
+      },
+      "supportedBackends": [
+        "zml-cuda"
+      ],
+      "permissions": [
+        "filesystemExternal"
+      ],
+      "resourceRequirements": {
+        "ramBytes": 8589934592,
+        "vramBytes": {
+          "auto": 17179869184
+        },
+        "gpu": {
+          "required": true,
+          "computeBackends": [
+            "CUDA"
+          ]
+        }
+      },
+      "canRunAsync": true,
+      "canCancel": true,
+      "supportsProgress": true,
+      "platforms": [
+        {
+          "os": "Windows",
+          "architecture": "x64",
+          "status": "Experimental",
+          "computeBackends": [
+            "CUDA"
+          ]
+        }
+      ],
+      "exclusiveGroups": [
+        "image-engine"
+      ]
+    },
+    {
+      "id": "generate_sd15_zml",
+      "name": "Generate with Stable Diffusion 1.5",
+      "description": "Generate an image with a configured Stable Diffusion 1.5 FP32 ZML bundle on Windows x64 CUDA.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "Text prompt for Stable Diffusion 1.5.",
+            "minLength": 1,
+            "maxLength": 20000,
+            "x-cy-kind": "MultilineString"
+          },
+          "negative": {
+            "type": "string",
+            "description": "Negative prompt.",
+            "maxLength": 20000,
+            "x-cy-kind": "MultilineString",
+            "default": ""
+          },
+          "width": {
+            "type": "integer",
+            "default": 512,
+            "minimum": 64,
+            "maximum": 512,
+            "multipleOf": 64
+          },
+          "height": {
+            "type": "integer",
+            "default": 512,
+            "minimum": 64,
+            "maximum": 512,
+            "multipleOf": 64
+          },
+          "steps": {
+            "type": "integer",
+            "default": 25,
+            "minimum": 1,
+            "maximum": 100
+          },
+          "guidance": {
+            "type": "number",
+            "default": 7.5,
+            "minimum": 1.0,
+            "maximum": 20.0
+          },
+          "seed": {
+            "type": "integer",
+            "default": -1,
+            "minimum": -1,
+            "maximum": 2147483647,
+            "description": "Use -1 for a random seed returned in the job outputs."
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "description": "Job-owned absolute path."
+                },
+                "name": {
+                  "type": "string",
+                  "description": ""
+                },
+                "node": {
+                  "type": "string",
+                  "description": ""
+                },
+                "mimeType": {
+                  "type": "string",
+                  "description": ""
+                },
+                "width": {
+                  "type": "integer"
+                },
+                "height": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "file",
+                "name",
+                "node",
+                "mimeType"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "seed": {
+            "type": "integer"
+          },
+          "steps": {
+            "type": "integer"
+          },
+          "guidance": {
+            "type": "number"
+          },
+          "scheduler": {
+            "type": "string",
+            "description": "",
+            "enum": [
+              "ddim"
+            ]
+          },
+          "placement": {
+            "type": "object",
+            "properties": {
+              "backend": {
+                "type": "string",
+                "description": "",
+                "enum": [
+                  "cuda"
+                ]
+              },
+              "pjrt": {
+                "type": "string",
+                "description": "",
+                "enum": [
+                  "iree_cuda"
+                ]
+              },
+              "device": {
+                "type": "string",
+                "description": ""
+              },
+              "shards": {
+                "type": "integer",
+                "const": 1
+              }
+            },
+            "required": [
+              "backend",
+              "pjrt",
+              "device",
+              "shards"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "assets",
+          "seed",
+          "steps",
+          "guidance",
+          "scheduler",
+          "placement"
+        ],
+        "additionalProperties": false
+      },
+      "supportedBackends": [
+        "zml-cuda"
+      ],
+      "permissions": [],
+      "resourceRequirements": {
+        "ramBytes": 8589934592,
+        "vramBytes": {
+          "auto": 10737418240
+        },
+        "gpu": {
+          "required": true,
+          "computeBackends": [
+            "CUDA"
+          ]
+        }
+      },
+      "canRunAsync": true,
+      "canCancel": true,
+      "supportsProgress": true,
+      "platforms": [
+        {
+          "os": "Windows",
+          "architecture": "x64",
+          "status": "Experimental",
+          "computeBackends": [
+            "CUDA"
+          ]
+        }
+      ],
+      "exclusiveGroups": [
+        "image-engine"
+      ]
+    },
+    {
+      "id": "inpaint_sd15_zml",
+      "name": "Inpaint with Stable Diffusion 1.5",
+      "description": "Edit the masked region of an image with the Stable Diffusion 1.5 Inpainting ZML bundle.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "Text prompt for Stable Diffusion 1.5.",
+            "minLength": 1,
+            "maxLength": 20000,
+            "x-cy-kind": "MultilineString"
+          },
+          "negative": {
+            "type": "string",
+            "description": "Negative prompt.",
+            "maxLength": 20000,
+            "x-cy-kind": "MultilineString",
+            "default": ""
+          },
+          "steps": {
+            "type": "integer",
+            "default": 25,
+            "minimum": 1,
+            "maximum": 100
+          },
+          "guidance": {
+            "type": "number",
+            "default": 7.5,
+            "minimum": 1.0,
+            "maximum": 20.0
+          },
+          "seed": {
+            "type": "integer",
+            "default": -1,
+            "minimum": -1,
+            "maximum": 2147483647,
+            "description": "Use -1 for a random seed returned in the job outputs."
+          },
+          "image": {
+            "type": "string",
+            "description": "Path on the ImageStudio host, imported automatically.",
+            "minLength": 1,
+            "x-cy-kind": "Image"
+          },
+          "mask": {
+            "type": "string",
+            "description": "Same-size grayscale mask. Values of 128 or greater are edited.",
+            "minLength": 1,
+            "x-cy-kind": "Image"
+          },
+          "strength": {
+            "type": "number",
+            "default": 1.0,
+            "minimum": 0.01,
+            "maximum": 1.0,
+            "description": "Fraction of DDIM steps from the starting image."
+          }
+        },
+        "required": [
+          "prompt",
+          "image",
+          "mask"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "description": "Job-owned absolute path."
+                },
+                "name": {
+                  "type": "string",
+                  "description": ""
+                },
+                "node": {
+                  "type": "string",
+                  "description": ""
+                },
+                "mimeType": {
+                  "type": "string",
+                  "description": ""
+                },
+                "width": {
+                  "type": "integer"
+                },
+                "height": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "file",
+                "name",
+                "node",
+                "mimeType"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "seed": {
+            "type": "integer"
+          },
+          "steps": {
+            "type": "integer"
+          },
+          "guidance": {
+            "type": "number"
+          },
+          "scheduler": {
+            "type": "string",
+            "description": "",
+            "enum": [
+              "ddim"
+            ]
+          },
+          "placement": {
+            "type": "object",
+            "properties": {
+              "backend": {
+                "type": "string",
+                "description": "",
+                "enum": [
+                  "cuda"
+                ]
+              },
+              "pjrt": {
+                "type": "string",
+                "description": "",
+                "enum": [
+                  "iree_cuda"
+                ]
+              },
+              "device": {
+                "type": "string",
+                "description": ""
+              },
+              "shards": {
+                "type": "integer",
+                "const": 1
+              }
+            },
+            "required": [
+              "backend",
+              "pjrt",
+              "device",
+              "shards"
+            ],
+            "additionalProperties": false
+          },
+          "strength": {
+            "type": "number"
+          },
+          "effective_steps": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assets",
+          "seed",
+          "steps",
+          "guidance",
+          "scheduler",
+          "placement",
+          "strength",
+          "effective_steps"
+        ],
+        "additionalProperties": false
+      },
+      "supportedBackends": [
+        "zml-cuda"
+      ],
+      "permissions": [
+        "filesystemExternal"
+      ],
+      "resourceRequirements": {
+        "ramBytes": 8589934592,
+        "vramBytes": {
+          "auto": 10737418240
+        },
+        "gpu": {
+          "required": true,
+          "computeBackends": [
+            "CUDA"
+          ]
+        }
+      },
+      "canRunAsync": true,
+      "canCancel": true,
+      "supportsProgress": true,
+      "platforms": [
+        {
+          "os": "Windows",
+          "architecture": "x64",
+          "status": "Experimental",
+          "computeBackends": [
+            "CUDA"
+          ]
+        }
+      ],
+      "exclusiveGroups": [
+        "image-engine"
+      ]
     },
     {
       "id": "inspect_workflow",
@@ -882,7 +1811,10 @@
       },
       "canRunAsync": true,
       "canCancel": true,
-      "supportsProgress": true
+      "supportsProgress": true,
+      "exclusiveGroups": [
+        "image-engine"
+      ]
     },
     {
       "id": "train_lora",
@@ -1173,7 +2105,10 @@
       },
       "canRunAsync": true,
       "canCancel": true,
-      "supportsProgress": true
+      "supportsProgress": true,
+      "exclusiveGroups": [
+        "image-engine"
+      ]
     },
     {
       "id": "download_model",
@@ -1394,7 +2329,10 @@
       },
       "canRunAsync": true,
       "canCancel": true,
-      "supportsProgress": false
+      "supportsProgress": false,
+      "exclusiveGroups": [
+        "image-engine"
+      ]
     },
     {
       "id": "install_engine",
