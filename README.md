@@ -1,5 +1,11 @@
 # CyTools_ImageStudio
 
+## CyInstaller releases
+
+Windows setup and Linux packages are published in [GitHub Releases](https://github.com/MrMybal/CyTools_ImageStudio/releases/latest). Use the complete portable ZIP for a movable copy. Updates opens the CyInstaller engine belonging to this copy. GitHub mode verifies release assets over HTTPS using SHA-256. Keep a backup of data when adopting a fresh managed copy.
+
+[First steps in the offline manual](app/Documentation/Documentation.html#/en/overview/getting-started). In the application, press **F1** for local help. [AI integration](app/Documentation/DocAI.md).
+
 AI image generation and editing with local or remote ComfyUI, an inpainting canvas, ControlNet, LoRA training, and MCP automation.
 
 [Guide en français](LISEZ-MOI.md) · [Developer documentation](app/README.md) · [Tested capabilities](app/CapabilityCoverage.md)
@@ -15,10 +21,10 @@ AI image generation and editing with local or remote ComfyUI, an inpainting canv
 
 ## Quick start on Windows x64
 
-Install Python 3.11 or newer and obtain the Windows [CyToolsCore platform wheel](app/README.md#cytoolscore-platform-wheel) for version 0.14.1. From the repository root, run the installer and open the included Windows launcher.
+Install Python 3.11 or newer and obtain the Windows [CyToolsCore platform wheel](app/README.md#cytoolscore-platform-wheel) for version 0.14.2. From the repository root, run the installer and open the included Windows launcher.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\app\Install.ps1 -CoreWheel C:\path\to\cytools_core-0.14.1-py3-none-win_amd64.whl
+powershell -ExecutionPolicy Bypass -File .\app\Install.ps1 -CoreWheel C:\path\to\cytools_core-0.14.2-py3-none-win_amd64.whl
 .\CyTools_ImageStudio.exe
 ```
 
@@ -50,9 +56,11 @@ ImageStudio is licensed under [AGPL-3.0-only](LICENSE). See [component notices](
 
 ## Shared models with CyModelHub
 
-CyToolsCore 0.14.1 registers the application's detected local models with CyModelHub
+CyToolsCore 0.14.2 registers the application's detected local models with CyModelHub
 in the background at startup. The application can read verified compatible weights at
 their shared paths. Use Options to inspect or refresh the catalogue, or use
 `model_hub_sync_status` and `model_hub_sync` through CLI/MCP. Install CyModelHub separately.
 
 Download reuse requires a matching SHA-256. Configure model storage on the server for remote ComfyUI connections.
+
+[CyEIP local and remote engines](app/Docs/EnginePeer.md).

@@ -146,7 +146,7 @@ def operation(key, title, description, inputs, outputs, permissions=(), progress
 def build():
     path = Path(__file__).with_name("CyTool.json")
     data = dict(schemaVersion=1, protocolVersion="1.0", id="cy.tools.imagestudio",
-                name="CyTools_ImageStudio", version="0.2.1", vendor="Cyberalien", author="Cyberalien",
+                name="CyTools_ImageStudio", version="0.2.2", vendor="Cyberalien", author="Cyberalien",
                 description="AI image generation and editing with local or remote ComfyUI, an inpainting canvas, ControlNet, LoRA training, and MCP automation.",
                 license="AGPL-3.0-only", licenseUrl="https://spdx.org/licenses/AGPL-3.0-only.html",
                 repository="https://github.com/MrMybal/CyTools_ImageStudio",
@@ -181,6 +181,9 @@ def build():
         operation("install_engine", "Install ComfyUI", "Provision the pinned ComfyUI and its private PyTorch without model weights.",
                   obj(dict(compute=enum(["cuda", "cpu"], "cuda"))), OPEN, NET + FS, True),
     ]
+    for op in data["operations"]:
+        if op["id"] in ("generate", "restore_image", "run_workflow", "train_lora", "release_memory"):
+            op["exclusiveGroups"] = ["image-engine"]
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

@@ -88,77 +88,19 @@ def extract(archive, target, tag):
 
 
 def stage(release):
-    UPDATES.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix="fetch-", dir=UPDATES) as temp:
-        area = Path(temp)
-        archive = area / ASSET
-        digest = hashlib.sha256()
-        written = 0
-        with requests.get(release["url"], timeout=(5, 20), stream=True) as response, archive.open("xb") as file:
-            response.raise_for_status()
-            for block in response.iter_content(1024 * 1024):
-                written += len(block)
-                if written > release["size"]:
-                    raise ValueError("Update is larger than the GitHub asset size.")
-                digest.update(block)
-                file.write(block)
-        if written != release["size"] or digest.hexdigest() != release["digest"]:
-            raise ValueError("Update ZIP failed size or SHA256 verification.")
-        target = area / "app"
-        target.mkdir()
-        extract(archive, target, release["tag"])
-        name = "staged-" + uuid4().hex
-        target.rename(UPDATES / name)
-        return name
+    raise RuntimeError('Use this copy’s CyInstaller update command.')
 
 
 def schedule(target):
-    if not re.fullmatch(r"(staged|backup)-[a-f0-9]{32}", target):
-        raise ValueError("Invalid staged application identifier.")
-    UPDATES.mkdir(parents=True, exist_ok=True)
-    temporary = UPDATES / ("action-" + uuid4().hex + ".tmp")
-    temporary.write_text(target, encoding="ascii")
-    temporary.replace(UPDATES / "next.txt")
+    raise RuntimeError('Use this copy’s CyInstaller update command.')
 
 
 def activate(target):
-    previous = UPDATES / ("backup-" + uuid4().hex)
-    APP.rename(previous)
-    try:
-        target.rename(APP)
-    except BaseException:
-        previous.rename(APP)
-        raise
-    return previous
+    raise RuntimeError('Use this copy’s CyInstaller update command.')
 
 
 def apply_on_startup():
-    action = UPDATES / "next.txt"
-    if not action.exists():
-        return
-    name = action.read_text(encoding="ascii").strip()
-    if not re.fullmatch(r"(staged|backup)-[a-f0-9]{32}", name):
-        raise ValueError("Invalid pending application update.")
-    target = UPDATES / name
-    if target.is_symlink() or not (target / "CyTool.json").is_file():
-        raise ValueError("Pending application is missing.")
-    job_root = DATA / "jobs"
-    job_root.mkdir(parents=True, exist_ok=True)
-    lock = RuntimeLock(job_root / "runtime.lock.sqlite3")
-    try:
-        if not action.exists():
-            return
-        backup = activate(target)
-        action.unlink()
-        (UPDATES / "previous.txt").write_text(backup.name, encoding="ascii")
-    finally:
-        lock.close()
-    if sys.platform == "win32":
-        # os.execv does not quote arguments on Windows: a path with a space would be split.
-        import subprocess
-        subprocess.Popen([sys.executable, *sys.argv], close_fds=True)
-        raise SystemExit(0)
-    os.execv(sys.executable, [sys.executable, *sys.argv])
+    return None
 
 
 _pool = None
@@ -169,58 +111,5 @@ _job = ""
 
 
 def draw(studio):
-    """Update controls; the caller provides the surrounding card."""
-    from imgui_bundle import imgui
-    from ui_common import label, tr
-    import cyui
-    import studio_layout as layout
-
-    global _pool, _future, _result, _staged, _job
-    layout.hint(tr("Releases are verified (size, SHA256, identity and version) before staging. "
-                   "The previous version is kept for restoration."))
-    cyui.space(4)
-    with layout.form("##updates-form") as table:
-        if table:
-            layout.row("GitHub repository (owner/name)")
-            studio.config["update_repo"] = layout.text_input("update-repo", studio.config.get("update_repo", ""),
-                                                             "owner/name")
-            layout.row("Installed version")
-            imgui.align_text_to_frame_padding()
-            imgui.text_unformatted(load_manifest(APP / "CyTool.json")["version"])
-    if _pool is None:
-        _pool = ThreadPoolExecutor(max_workers=1)
-    if _future and _future.done():
-        try:
-            output = _future.result()
-            if _job == "check":
-                _result = output
-                studio.message = tr("Update available") + " " + output["tag"] if output else tr("Already up to date")
-            else:
-                _staged = output
-                studio.message = tr("Update verified and staged")
-        except Exception as error:
-            studio.error = str(error)
-        finally:
-            _future = None
-    cyui.space(4)
-    with cyui.scoped_disabled(bool(_future) or not studio.config.get("update_repo", "").strip()):
-        if cyui.button(label("Check GitHub release"), "outline"):
-            _job = "check"
-            _future = _pool.submit(check, studio.config.get("update_repo", "").strip())
-        if _result:
-            imgui.same_line()
-            if cyui.button(label("Download and verify update"), "primary"):
-                _job = "stage"
-                _future = _pool.submit(stage, _result)
-    if _future:
-        cyui.space(4)
-        cyui.progress_bar(-1.0)
-    if _staged and cyui.button(label("Apply on next launch"), "success"):
-        schedule(_staged)
-        studio.message = tr("Restart ImageStudio to apply the update.")
-    previous = UPDATES / "previous.txt"
-    if previous.is_file():
-        cyui.space(4)
-        if cyui.button(label("Restore previous version on next launch"), "ghost"):
-            schedule(previous.read_text(encoding="ascii"))
-            studio.message = tr("Restart ImageStudio to restore the previous version.")
+    from cyinstaller_bridge import draw
+    draw()

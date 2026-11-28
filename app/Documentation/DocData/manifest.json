@@ -1,0 +1,580 @@
+{
+  "schemaVersion": 1,
+  "name": "CyTools_ImageStudio",
+  "version": "0.2.1",
+  "defaultLocale": "en",
+  "locales": [
+    {
+      "code": "en",
+      "label": "English"
+    },
+    {
+      "code": "fr",
+      "label": "Français"
+    }
+  ],
+  "aliases": {
+    "home": "overview",
+    "help": "overview",
+    "readme": "overview",
+    "user-guide": "guide-lisez-moi",
+    "api": "operations"
+  },
+  "pages": [
+    {
+      "id": "guide-lisez-moi",
+      "title": "Practical guide",
+      "description": "Practical guide · CyTools_ImageStudio",
+      "section": "Guide",
+      "order": 20,
+      "previous": "installation#start",
+      "next": "troubleshooting#first-check",
+      "parent": "overview",
+      "revision": "94f4b7c428a09ab9",
+      "locale": "en",
+      "html": "<h2 id=\"generer-retoucher-et-entrainer\">Generate, edit and train<a class=\"heading-anchor\" href=\"#/en/guide-lisez-moi/generer-retoucher-et-entrainer\" aria-label=\"Link to Generate, edit and train\">#</a></h2><ul>\n<li>For image-to-image editing with Qwen Image Edit, select <strong>Image to image</strong> and <strong>Suggest installed models</strong>. The recipe requires compatible diffusion, text encoder and VAE weights.</li>\n<li>For inpainting, open a source image, choose the mask task and paint the area to change. Use the wheel to zoom and Space + drag to pan. You can reuse a result as the next source.</li>\n<li>Set the intensity of each LoRA. Add ControlNet with a prepared map or Canny preprocessing.</li>\n<li>In <strong>Workflows</strong>, inspect a ComfyUI JSON or a PNG with workflow metadata. For special widgets or subgraphs, export <strong>Save (API Format)</strong> from ComfyUI. The selected engine must already have the custom nodes.</li>\n<li>In <strong>LoRA training</strong>, supply captioned images. A managed engine uses native training nodes and can resume a compatible LoRA. To train on an external server, submit a supported workflow. Install the produced LoRA in your library when needed.</li>\n<li>Export job files to keep results and metadata. Save settings as a JSON recipe in <strong>Options</strong>.</li>\n</ul>\n<h2 id=\"restaurer-une-image-compressee\">Restore a compressed image<a class=\"heading-anchor\" href=\"#/en/guide-lisez-moi/restaurer-une-image-compressee\" aria-label=\"Link to Restore a compressed image\">#</a></h2><p>Open the source in <strong>Restoration</strong>. Install the needed weights in <strong>Models</strong> and refresh, then apply one or more stages.</p>\n<table>\n<thead>\n<tr>\n<th>Stage</th>\n<th>Example</th>\n<th>What to check</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>JPEG correction</td>\n<td>SwinIR ColorCAR q20</td>\n<td>Fewer compression blocks at the input dimensions.</td>\n</tr>\n<tr>\n<td>Enlargement</td>\n<td>Real-ESRGAN ×4plus</td>\n<td>Inspect edges at the requested output size.</td>\n</tr>\n<tr>\n<td>Cleanup</td>\n<td>SwinIR Color Denoise 25</td>\n<td>Inspect colour noise and reduce sharpening if it introduces halos.</td>\n</tr>\n</tbody></table>\n<p>The input and output are RGB. The maximum size is 16,384 pixels per side and 96 megapixels, including intermediate enlargement. With Adaptive restoration, tiles shrink on memory pressure. An external server requires the CyToolsRestoration custom node for Adaptive mode. Standard mode uses the server’s native nodes.</p>\n<h3 id=\"gpu-gros-fichiers-et-colab\">GPU, large files and Colab<a class=\"heading-anchor\" href=\"#/en/guide-lisez-moi/gpu-gros-fichiers-et-colab\" aria-label=\"Link to GPU, large files and Colab\">#</a></h3><p>Choose the device, tile size, overlap, precision and memory budget in the engine and advanced settings. A managed engine can keep weights loaded with <strong>Performance</strong> and post-job unloading disabled. Use the supplied ImageStudio_Colab.ipynb for notebook processing on the session’s assigned GPU.</p>\n<h2 id=\"memoire\">Manage memory<a class=\"heading-anchor\" href=\"#/en/guide-lisez-moi/memoire\" aria-label=\"Link to Manage memory\">#</a></h2><p>Use <strong>Options → Memory</strong> to choose CPU or a VRAM profile, reserve GPU memory, unload weights after jobs or stop a managed engine. Sampling settings provide tiled VAE decoding. <strong>Release memory</strong> sends a request to the selected external server.</p>\n",
+      "text": "Generate, edit and train # For image-to-image editing with Qwen Image Edit, select Image to image and Suggest installed models . The recipe requires compatible diffusion, text encoder and VAE weights. For inpainting, open a source image, choose the mask task and paint the area to change. Use the wheel to zoom and Space + drag to pan. You can reuse a result as the next source. Set the intensity of each LoRA. Add ControlNet with a prepared map or Canny preprocessing. In Workflows , inspect a ComfyUI JSON or a PNG with workflow metadata. For special widgets or subgraphs, export Save (API Format) from ComfyUI. The selected engine must already have the custom nodes. In LoRA training , supply captioned images. A managed engine uses native training nodes and can resume a compatible LoRA. To train on an external server, submit a supported workflow. Install the produced LoRA in your library when needed. Export job files to keep results and metadata. Save settings as a JSON recipe in Options . Restore a compressed image # Open the source in Restoration . Install the needed weights in Models and refresh, then apply one or more stages. Stage Example What to check JPEG correction SwinIR ColorCAR q20 Fewer compression blocks at the input dimensions. Enlargement Real-ESRGAN ×4plus Inspect edges at the requested output size. Cleanup SwinIR Color Denoise 25 Inspect colour noise and reduce sharpening if it introduces halos. The input and output are RGB. The maximum size is 16,384 pixels per side and 96 megapixels, including intermediate enlargement. With Adaptive restoration, tiles shrink on memory pressure. An external server requires the CyToolsRestoration custom node for Adaptive mode. Standard mode uses the server’s native nodes. GPU, large files and Colab # Choose the device, tile size, overlap, precision and memory budget in the engine and advanced settings. A managed engine can keep weights loaded with Performance and post-job unloading disabled. Use the supplied ImageStudio_Colab.ipynb for notebook processing on the session’s assigned GPU. Manage memory # Use Options → Memory to choose CPU or a VRAM profile, reserve GPU memory, unload weights after jobs or stop a managed engine. Sampling settings provide tiled VAE decoding. Release memory sends a request to the selected external server.",
+      "headings": [
+        {
+          "id": "generer-retoucher-et-entrainer",
+          "text": "Generate, edit and train",
+          "level": 2
+        },
+        {
+          "id": "restaurer-une-image-compressee",
+          "text": "Restore a compressed image",
+          "level": 2
+        },
+        {
+          "id": "gpu-gros-fichiers-et-colab",
+          "text": "GPU, large files and Colab",
+          "level": 3
+        },
+        {
+          "id": "memoire",
+          "text": "Manage memory",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "generer-retoucher-et-entrainer",
+          "start": 27,
+          "end": 998
+        },
+        {
+          "anchor": "restaurer-une-image-compressee",
+          "start": 1028,
+          "end": 1745
+        },
+        {
+          "anchor": "gpu-gros-fichiers-et-colab",
+          "start": 1775,
+          "end": 2065
+        },
+        {
+          "anchor": "memoire",
+          "start": 2082,
+          "end": 2317
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [],
+      "kind": "guide"
+    },
+    {
+      "id": "installation",
+      "title": "Installation and models",
+      "description": "Installation and models · CyTools_ImageStudio",
+      "section": "Guide",
+      "order": 10,
+      "previous": "overview#getting-started",
+      "next": "guide-lisez-moi",
+      "parent": "overview",
+      "revision": "b28a6710aac70795",
+      "locale": "en",
+      "html": "<h2 id=\"start\">Start on Windows<a class=\"heading-anchor\" href=\"#/en/installation/start\" aria-label=\"Link to Start on Windows\">#</a></h2><p>Install Python 3.11 or later. From the application folder run the PowerShell installer with the native CyToolsCore 0.14.2 Windows wheel, then open the launcher.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">powershell -ExecutionPolicy Bypass -File .\\app\\Install.ps1 -CoreWheel C:\\path\\to\\cytools_core-0.14.2-py3-none-win_amd64.whl</span><span class=\"code-line\" id=\"L2\" data-line=\"2\">.\\CyTools_ImageStudio.exe</span></code></pre></div><p>For Linux x64, run <strong>sh app/install_linux.sh /path/to/the-linux-wheel.whl</strong>, then <strong>sh CyTools_ImageStudio.sh</strong>. The desktop needs a graphical session and OpenGL libraries. The Linux launch is documented and still requires validation.</p>\n<h3 id=\"cyinstaller-releases\">Install and update with CyInstaller<a class=\"heading-anchor\" href=\"#/en/installation/cyinstaller-releases\" aria-label=\"Link to Install and update with CyInstaller\">#</a></h3><p>Get the Windows setup or the Linux .run/.deb from <a href=\"https://github.com/MrMybal/CyTools_ImageStudio/releases/latest\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub Releases</a>. The complete portable ZIP contains its own updater and runs from a writable folder. Open <strong>Updates</strong> to use that copy’s local CyInstaller engine. It verifies GitHub downloads over HTTPS with SHA-256. The Debian package uses APT and keeps this Tool’s working data in the user’s XDG data directory. Use a separate directory for the first installation when replacing a release published before CyInstaller and keep an external backup of data.</p>\n<h2 id=\"choisir-comfyui\">Choose ComfyUI<a class=\"heading-anchor\" href=\"#/en/installation/choisir-comfyui\" aria-label=\"Link to Choose ComfyUI\">#</a></h2><table>\n<thead>\n<tr>\n<th>Setup</th>\n<th>What to configure</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>An existing installation</td>\n<td>Select its <strong>main.py</strong> and Python interpreter. ImageStudio launches a separate process.</td>\n</tr>\n<tr>\n<td>Managed by ImageStudio</td>\n<td>Select CPU or CUDA and choose <strong>Install / resume ComfyUI</strong>. The installer uses Git, Python, ComfyUI v0.37.0 and private PyTorch.</td>\n</tr>\n<tr>\n<td>Running server</td>\n<td>Enter the base URL. An HTTPS proxy can carry authentication. Images are sent to the selected server.</td>\n</tr>\n</tbody></table>\n<p>Save the choice in <strong>Options → Connections</strong>. A local process managed by the studio starts with the first job.</p>\n<h2 id=\"reutiliser-les-modeles-du-pc\">Use existing or shared models<a class=\"heading-anchor\" href=\"#/en/installation/reutiliser-les-modeles-du-pc\" aria-label=\"Link to Use existing or shared models\">#</a></h2><p><strong>Options → Model folders</strong> accepts ComfyUI libraries and category folders such as checkpoints, diffusion models, LoRAs and ControlNet. The write library is where requested downloads or trained LoRA weights are placed. Refresh models after saving the settings.</p>\n<p><strong>Models</strong> offers separately downloaded SD, FLUX.1 and Qwen weights with SHA-256 verification, as well as downloads by HTTPS URL. Accept gated terms at the provider first. A Hugging Face token entered in the studio stays in the session.</p>\n<p>With CyModelHub installed, the studio registers detected persistent models at startup and can reuse verified matching weights. Open <strong>Options → Installation storage → Shared models</strong> to inspect or refresh the last sync. Remote ComfyUI still uses its own folders.</p>\n",
+      "text": "Start on Windows # Install Python 3.11 or later. From the application folder run the PowerShell installer with the native CyToolsCore 0.14.2 Windows wheel, then open the launcher. powershell Copy powershell -ExecutionPolicy Bypass -File .\\app\\Install.ps1 -CoreWheel C:\\path\\to\\cytools_core-0.14.2-py3-none-win_amd64.whl .\\CyTools_ImageStudio.exe For Linux x64, run sh app/install_linux.sh /path/to/the-linux-wheel.whl , then sh CyTools_ImageStudio.sh . The desktop needs a graphical session and OpenGL libraries. The Linux launch is documented and still requires validation. Install and update with CyInstaller # Get the Windows setup or the Linux .run/.deb from GitHub Releases . The complete portable ZIP contains its own updater and runs from a writable folder. Open Updates to use that copy’s local CyInstaller engine. It verifies GitHub downloads over HTTPS with SHA-256. The Debian package uses APT and keeps this Tool’s working data in the user’s XDG data directory. Use a separate directory for the first installation when replacing a release published before CyInstaller and keep an external backup of data. Choose ComfyUI # Setup What to configure An existing installation Select its main.py and Python interpreter. ImageStudio launches a separate process. Managed by ImageStudio Select CPU or CUDA and choose Install / resume ComfyUI . The installer uses Git, Python, ComfyUI v0.37.0 and private PyTorch. Running server Enter the base URL. An HTTPS proxy can carry authentication. Images are sent to the selected server. Save the choice in Options → Connections . A local process managed by the studio starts with the first job. Use existing or shared models # Options → Model folders accepts ComfyUI libraries and category folders such as checkpoints, diffusion models, LoRAs and ControlNet. The write library is where requested downloads or trained LoRA weights are placed. Refresh models after saving the settings. Models offers separately downloaded SD, FLUX.1 and Qwen weights with SHA-256 verification, as well as downloads by HTTPS URL. Accept gated terms at the provider first. A Hugging Face token entered in the studio stays in the session. With CyModelHub installed, the studio registers detected persistent models at startup and can reuse verified matching weights. Open Options → Installation storage → Shared models to inspect or refresh the last sync. Remote ComfyUI still uses its own folders. powershell -ExecutionPolicy Bypass -File .\\app\\Install.ps1 -CoreWheel C:\\path\\to\\cytools_core-0.14.2-py3-none-win_amd64.whl .\\CyTools_ImageStudio.exe",
+      "headings": [
+        {
+          "id": "start",
+          "text": "Start on Windows",
+          "level": 2
+        },
+        {
+          "id": "cyinstaller-releases",
+          "text": "Install and update with CyInstaller",
+          "level": 3
+        },
+        {
+          "id": "choisir-comfyui",
+          "text": "Choose ComfyUI",
+          "level": 2
+        },
+        {
+          "id": "reutiliser-les-modeles-du-pc",
+          "text": "Use existing or shared models",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2"
+      ],
+      "searchSections": [
+        {
+          "anchor": "start",
+          "start": 19,
+          "end": 574
+        },
+        {
+          "anchor": "cyinstaller-releases",
+          "start": 613,
+          "end": 1116
+        },
+        {
+          "anchor": "choisir-comfyui",
+          "start": 1134,
+          "end": 1639
+        },
+        {
+          "anchor": "reutiliser-les-modeles-du-pc",
+          "start": 1672,
+          "end": 2420
+        }
+      ],
+      "languages": [
+        "powershell"
+      ],
+      "code": "powershell -ExecutionPolicy Bypass -File .\\app\\Install.ps1 -CoreWheel C:\\path\\to\\cytools_core-0.14.2-py3-none-win_amd64.whl\n.\\CyTools_ImageStudio.exe",
+      "assets": [],
+      "links": [
+        "https://github.com/MrMybal/CyTools_ImageStudio/releases/latest"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "operations",
+      "title": "Automation and API",
+      "description": "Automation and API · CyTools_ImageStudio",
+      "section": "Reference",
+      "order": 80,
+      "previous": "guide-lisez-moi",
+      "next": "",
+      "parent": "overview",
+      "revision": "1e54bb8709b4cb49",
+      "locale": "en",
+      "html": "<h2 id=\"mcp\">Connect a local client<a class=\"heading-anchor\" href=\"#/en/operations/mcp\" aria-label=\"Link to Connect a local client\">#</a></h2><p><strong>Options → MCP</strong> opens the local service controls. Connect a client to the displayed URL, use the operation catalogue, then follow the job and export any files you want to retain. Typical tasks use <strong>inspect_backend</strong>, <strong>suggest_models</strong>, <strong>generate</strong>, <strong>restore_image</strong>, <strong>run_workflow</strong> or <strong>train_lora</strong>.</p>\n<h2 id=\"cli\">Inspect the contract<a class=\"heading-anchor\" href=\"#/en/operations/cli\" aria-label=\"Link to Inspect the contract\">#</a></h2><p>Use the bundled Python interpreter to inspect the active schema.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">.\\runtime\\python\\Scripts\\python.exe .\\app\\tool.py describe</span></code></pre></div>",
+      "text": "Connect a local client # Options → MCP opens the local service controls. Connect a client to the displayed URL, use the operation catalogue, then follow the job and export any files you want to retain. Typical tasks use inspect_backend , suggest_models , generate , restore_image , run_workflow or train_lora . Inspect the contract # Use the bundled Python interpreter to inspect the active schema. powershell Copy .\\runtime\\python\\Scripts\\python.exe .\\app\\tool.py describe .\\runtime\\python\\Scripts\\python.exe .\\app\\tool.py describe",
+      "headings": [
+        {
+          "id": "mcp",
+          "text": "Connect a local client",
+          "level": 2
+        },
+        {
+          "id": "cli",
+          "text": "Inspect the contract",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1"
+      ],
+      "searchSections": [
+        {
+          "anchor": "mcp",
+          "start": 25,
+          "end": 310
+        },
+        {
+          "anchor": "cli",
+          "start": 334,
+          "end": 473
+        }
+      ],
+      "languages": [
+        "powershell"
+      ],
+      "code": ".\\runtime\\python\\Scripts\\python.exe .\\app\\tool.py describe",
+      "assets": [],
+      "links": [],
+      "kind": "guide"
+    },
+    {
+      "id": "overview",
+      "title": "CyTools_ImageStudio",
+      "description": "Generate and edit images with a local or remote ComfyUI engine. Start from text, a source image or a painted mask, then inspect, reuse or export the result.",
+      "section": "Guide",
+      "order": 0,
+      "previous": "",
+      "next": "installation#start",
+      "revision": "1aaf9b40b925f377",
+      "locale": "en",
+      "html": "<p>Generate and edit images with a local or remote ComfyUI engine. Start from text, a source image or a painted mask, then inspect, reuse or export the result.</p>\n<h2 id=\"getting-started\">Getting started<a class=\"heading-anchor\" href=\"#/en/overview/getting-started\" aria-label=\"Link to Getting started\">#</a></h2><ol class=\"content-steps\" role=\"list\"><li><strong class=\"step-title\">Connect an engine</strong><p>In <strong>Options → Connections</strong>, choose a running ComfyUI server or a managed installation. Save the settings.</p>\n<div class=\"step-result\"><strong>Expected result</strong><p>The selected backend is displayed.</p>\n</div><details class=\"step-troubleshooting\"><summary>If this step fails</summary><div><p>For a managed installation, check Git, Python and the private engine status.</p>\n</div></details></li><li><strong class=\"step-title\">Choose a model</strong><p>In <strong>Options → Model folders</strong>, add an existing library for a locally managed engine. Refresh models, then use <strong>Suggest installed models</strong> in <strong>Studio</strong>.</p>\n<div class=\"step-result\"><strong>Expected result</strong><p>The studio proposes recipes whose components are visible to the selected server.</p>\n</div><details class=\"step-troubleshooting\"><summary>If this step fails</summary><div><p>If the server is external, add the files to its model directories and refresh again.</p>\n</div></details></li><li><strong class=\"step-title\">Generate a first image</strong><p>Select text-to-image, choose a compatible recipe, enter a short prompt and run the job.</p>\n<div class=\"step-result\"><strong>Expected result</strong><p>A completed image can be opened as a new source or exported.</p>\n</div></li></ol><figure class=\"diagram\"><svg role=\"img\" aria-label=\"First workflow\" aria-describedby=\"diagram-description-overview-0\" viewBox=\"0 0 800 100\" width=\"800\" height=\"100\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"arrow-overview-0\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0 0 10 5 0 10Z\" style=\"fill:var(--accent,#278169);stroke:none\"/></marker></defs><path d=\"M210 31L285 31\" marker-end=\"url(#arrow-overview-0)\"/><path d=\"M495 31L570 31\" marker-end=\"url(#arrow-overview-0)\"/><rect x=\"0\" y=\"0\" width=\"210\" height=\"62\" rx=\"8\"/><text text-anchor=\"middle\" font-weight=\"600\"><tspan x=\"105\" y=\"35\">Connect an engine</tspan></text><rect x=\"285\" y=\"0\" width=\"210\" height=\"62\" rx=\"8\"/><text text-anchor=\"middle\" font-weight=\"600\"><tspan x=\"390\" y=\"35\">Choose a model</tspan></text><rect x=\"570\" y=\"0\" width=\"210\" height=\"62\" rx=\"8\"/><text text-anchor=\"middle\" font-weight=\"600\"><tspan x=\"675\" y=\"35\">Generate a first image</tspan></text></svg><figcaption>First workflow</figcaption><details class=\"diagram-description\" id=\"diagram-description-overview-0\"><summary>Read the diagram explanation</summary><p>See what comes before the first result.</p><p>Elements: Connect an engine · Choose a model · Generate a first image</p><ol><li>Connect an engine → Choose a model</li><li>Choose a model → Generate a first image</li></ol></details></figure><h2 id=\"topics\">Choose a topic<a class=\"heading-anchor\" href=\"#/en/overview/topics\" aria-label=\"Link to Choose a topic\">#</a></h2><ul>\n<li><a href=\"#/en/installation\">Installation and models</a></li>\n<li><a href=\"#/en/guide-lisez-moi\">Practical guide</a></li>\n<li><a href=\"#/en/troubleshooting\">Troubleshooting</a></li>\n<li><a href=\"#/en/operations\">Automation and API</a></li>\n</ul>\n",
+      "text": "Generate and edit images with a local or remote ComfyUI engine. Start from text, a source image or a painted mask, then inspect, reuse or export the result. Getting started # Connect an engine In Options → Connections , choose a running ComfyUI server or a managed installation. Save the settings. Expected result The selected backend is displayed. If this step fails For a managed installation, check Git, Python and the private engine status. Choose a model In Options → Model folders , add an existing library for a locally managed engine. Refresh models, then use Suggest installed models in Studio . Expected result The studio proposes recipes whose components are visible to the selected server. If this step fails If the server is external, add the files to its model directories and refresh again. Generate a first image Select text-to-image, choose a compatible recipe, enter a short prompt and run the job. Expected result A completed image can be opened as a new source or exported. Connect an engine Choose a model Generate a first image First workflow Read the diagram explanation See what comes before the first result. Elements: Connect an engine · Choose a model · Generate a first image Connect an engine → Choose a model Choose a model → Generate a first image Choose a topic # Installation and models Practical guide Troubleshooting Automation and API",
+      "headings": [
+        {
+          "id": "getting-started",
+          "text": "Getting started",
+          "level": 2
+        },
+        {
+          "id": "topics",
+          "text": "Choose a topic",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "getting-started",
+          "start": 175,
+          "end": 1278
+        },
+        {
+          "anchor": "topics",
+          "start": 1296,
+          "end": 1370
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [
+        "#/en/installation",
+        "#/en/guide-lisez-moi",
+        "#/en/troubleshooting",
+        "#/en/operations"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Troubleshooting",
+      "description": "Troubleshooting · CyTools_ImageStudio",
+      "section": "Guide",
+      "order": 30,
+      "previous": "guide-lisez-moi",
+      "next": "",
+      "parent": "overview",
+      "revision": "78b8932fc35568c3",
+      "locale": "en",
+      "html": "<h2 id=\"first-check\">Installed weights do not appear<a class=\"heading-anchor\" href=\"#/en/troubleshooting/first-check\" aria-label=\"Link to Installed weights do not appear\">#</a></h2><p>Confirm which server will run the job. Local managed engines read registered model folders, while external servers list their own weights. Refresh the catalogue and verify that the recipe can select all required components.</p>\n<h2 id=\"jobs\">Read the job details<a class=\"heading-anchor\" href=\"#/en/troubleshooting/jobs\" aria-label=\"Link to Read the job details\">#</a></h2><p>Open the application log and read the first error for the failed job. Retry with a small local input. Verify that a new result appears and export the files you need.</p>\n",
+      "text": "Installed weights do not appear # Confirm which server will run the job. Local managed engines read registered model folders, while external servers list their own weights. Refresh the catalogue and verify that the recipe can select all required components. Read the job details # Open the application log and read the first error for the failed job. Retry with a small local input. Verify that a new result appears and export the files you need.",
+      "headings": [
+        {
+          "id": "first-check",
+          "text": "Installed weights do not appear",
+          "level": 2
+        },
+        {
+          "id": "jobs",
+          "text": "Read the job details",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "first-check",
+          "start": 34,
+          "end": 257
+        },
+        {
+          "anchor": "jobs",
+          "start": 281,
+          "end": 446
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [],
+      "kind": "guide"
+    },
+    {
+      "id": "guide-lisez-moi",
+      "title": "Guide pratique",
+      "description": "Guide pratique · CyTools_ImageStudio",
+      "section": "Guide",
+      "order": 20,
+      "previous": "installation#start",
+      "next": "troubleshooting#first-check",
+      "parent": "overview",
+      "sourceRevision": "94f4b7c428a09ab9",
+      "locale": "fr",
+      "html": "<h2 id=\"generer-retoucher-et-entrainer\">Générer, retoucher et entraîner<a class=\"heading-anchor\" href=\"#/fr/guide-lisez-moi/generer-retoucher-et-entrainer\" aria-label=\"Lien vers Générer, retoucher et entraîner\">#</a></h2><ul>\n<li>Pour retoucher avec Qwen Image Edit, sélectionnez <strong>Image vers image</strong>, puis <strong>Suggérer des modèles installés</strong>. La recette nécessite des poids de diffusion, d’encodeur de texte et de VAE compatibles.</li>\n<li>Pour une retouche au masque, ouvrez l’image source, choisissez la tâche de masque et peignez la zone à modifier. La molette zoome et Espace + glisser déplace la vue. Un résultat peut servir de nouvelle source.</li>\n<li>Réglez l’intensité de chaque LoRA. Ajoutez un ControlNet à partir d’une carte préparée ou d’un prétraitement Canny.</li>\n<li>Dans <strong>Workflows</strong>, inspectez un JSON ComfyUI ou un PNG contenant ses métadonnées. Pour les widgets spéciaux et les sous-graphes, exportez avec <strong>Save (API Format)</strong> dans ComfyUI. Le moteur sélectionné doit déjà disposer des nœuds personnalisés.</li>\n<li>Dans <strong>Entraînement LoRA</strong>, fournissez les images et leurs descriptions. Un moteur géré utilise les nœuds natifs et peut reprendre un LoRA compatible. Sur un serveur externe, soumettez un workflow compatible. Installez le LoRA obtenu dans votre bibliothèque si nécessaire.</li>\n<li>Exportez les fichiers du job pour conserver les résultats et leurs métadonnées. Enregistrez les réglages dans une recette JSON depuis <strong>Options</strong>.</li>\n</ul>\n<h2 id=\"restaurer-une-image-compressee\">Restaurer une image compressée<a class=\"heading-anchor\" href=\"#/fr/guide-lisez-moi/restaurer-une-image-compressee\" aria-label=\"Lien vers Restaurer une image compressée\">#</a></h2><p>Ouvrez la source dans <strong>Restauration</strong>. Installez les poids nécessaires dans <strong>Modèles</strong>, actualisez, puis appliquez une ou plusieurs étapes.</p>\n<table>\n<thead>\n<tr>\n<th>Étape</th>\n<th>Exemple</th>\n<th>Point à vérifier</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Correction JPEG</td>\n<td>SwinIR ColorCAR q20</td>\n<td>Moins de blocs de compression aux dimensions d’origine.</td>\n</tr>\n<tr>\n<td>Agrandissement</td>\n<td>Real-ESRGAN ×4plus</td>\n<td>Examinez les contours à la taille de sortie demandée.</td>\n</tr>\n<tr>\n<td>Nettoyage</td>\n<td>SwinIR Color Denoise 25</td>\n<td>Examinez le bruit de couleur et réduisez la netteté si elle crée des halos.</td>\n</tr>\n</tbody></table>\n<p>L’entrée et la sortie sont en RGB. La taille maximale est de 16 384 pixels par côté et de 96 mégapixels, y compris pendant l’agrandissement intermédiaire. En restauration adaptative, les tuiles rétrécissent en cas de manque de mémoire. Sur un serveur externe, ce mode nécessite le nœud personnalisé CyToolsRestoration. Le mode standard utilise les nœuds natifs du serveur.</p>\n<h3 id=\"gpu-gros-fichiers-et-colab\">GPU, gros fichiers et Colab<a class=\"heading-anchor\" href=\"#/fr/guide-lisez-moi/gpu-gros-fichiers-et-colab\" aria-label=\"Lien vers GPU, gros fichiers et Colab\">#</a></h3><p>Choisissez le périphérique, les tuiles, leur recouvrement, la précision et le budget mémoire dans le moteur et les réglages avancés. Un moteur géré peut garder les poids chargés avec <strong>Performance</strong> et le déchargement après traitement désactivé. Le fichier ImageStudio_Colab.ipynb fourni traite les images dans un notebook sur le GPU attribué à la session.</p>\n<h2 id=\"memoire\">Gérer la mémoire<a class=\"heading-anchor\" href=\"#/fr/guide-lisez-moi/memoire\" aria-label=\"Lien vers Gérer la mémoire\">#</a></h2><p>Dans <strong>Options → Mémoire</strong>, choisissez le CPU ou un profil VRAM, réservez de la mémoire GPU, déchargez les poids après les traitements ou arrêtez le moteur géré. Les réglages d’échantillonnage proposent un décodage VAE par tuiles. <strong>Libérer la mémoire</strong> envoie une demande au serveur externe sélectionné.</p>\n",
+      "text": "Générer, retoucher et entraîner # Pour retoucher avec Qwen Image Edit, sélectionnez Image vers image , puis Suggérer des modèles installés . La recette nécessite des poids de diffusion, d’encodeur de texte et de VAE compatibles. Pour une retouche au masque, ouvrez l’image source, choisissez la tâche de masque et peignez la zone à modifier. La molette zoome et Espace + glisser déplace la vue. Un résultat peut servir de nouvelle source. Réglez l’intensité de chaque LoRA. Ajoutez un ControlNet à partir d’une carte préparée ou d’un prétraitement Canny. Dans Workflows , inspectez un JSON ComfyUI ou un PNG contenant ses métadonnées. Pour les widgets spéciaux et les sous-graphes, exportez avec Save (API Format) dans ComfyUI. Le moteur sélectionné doit déjà disposer des nœuds personnalisés. Dans Entraînement LoRA , fournissez les images et leurs descriptions. Un moteur géré utilise les nœuds natifs et peut reprendre un LoRA compatible. Sur un serveur externe, soumettez un workflow compatible. Installez le LoRA obtenu dans votre bibliothèque si nécessaire. Exportez les fichiers du job pour conserver les résultats et leurs métadonnées. Enregistrez les réglages dans une recette JSON depuis Options . Restaurer une image compressée # Ouvrez la source dans Restauration . Installez les poids nécessaires dans Modèles , actualisez, puis appliquez une ou plusieurs étapes. Étape Exemple Point à vérifier Correction JPEG SwinIR ColorCAR q20 Moins de blocs de compression aux dimensions d’origine. Agrandissement Real-ESRGAN ×4plus Examinez les contours à la taille de sortie demandée. Nettoyage SwinIR Color Denoise 25 Examinez le bruit de couleur et réduisez la netteté si elle crée des halos. L’entrée et la sortie sont en RGB. La taille maximale est de 16 384 pixels par côté et de 96 mégapixels, y compris pendant l’agrandissement intermédiaire. En restauration adaptative, les tuiles rétrécissent en cas de manque de mémoire. Sur un serveur externe, ce mode nécessite le nœud personnalisé CyToolsRestoration. Le mode standard utilise les nœuds natifs du serveur. GPU, gros fichiers et Colab # Choisissez le périphérique, les tuiles, leur recouvrement, la précision et le budget mémoire dans le moteur et les réglages avancés. Un moteur géré peut garder les poids chargés avec Performance et le déchargement après traitement désactivé. Le fichier ImageStudio_Colab.ipynb fourni traite les images dans un notebook sur le GPU attribué à la session. Gérer la mémoire # Dans Options → Mémoire , choisissez le CPU ou un profil VRAM, réservez de la mémoire GPU, déchargez les poids après les traitements ou arrêtez le moteur géré. Les réglages d’échantillonnage proposent un décodage VAE par tuiles. Libérer la mémoire envoie une demande au serveur externe sélectionné.",
+      "headings": [
+        {
+          "id": "generer-retoucher-et-entrainer",
+          "text": "Générer, retoucher et entraîner",
+          "level": 2
+        },
+        {
+          "id": "restaurer-une-image-compressee",
+          "text": "Restaurer une image compressée",
+          "level": 2
+        },
+        {
+          "id": "gpu-gros-fichiers-et-colab",
+          "text": "GPU, gros fichiers et Colab",
+          "level": 3
+        },
+        {
+          "id": "memoire",
+          "text": "Gérer la mémoire",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "generer-retoucher-et-entrainer",
+          "start": 34,
+          "end": 1207
+        },
+        {
+          "anchor": "restaurer-une-image-compressee",
+          "start": 1241,
+          "end": 2070
+        },
+        {
+          "anchor": "gpu-gros-fichiers-et-colab",
+          "start": 2101,
+          "end": 2453
+        },
+        {
+          "anchor": "memoire",
+          "start": 2473,
+          "end": 2770
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [],
+      "kind": "guide",
+      "revision": "c129366a8419"
+    },
+    {
+      "id": "installation",
+      "title": "Installation et modèles",
+      "description": "Installation et modèles · CyTools_ImageStudio",
+      "section": "Guide",
+      "order": 10,
+      "previous": "overview#getting-started",
+      "next": "guide-lisez-moi",
+      "parent": "overview",
+      "sourceRevision": "b28a6710aac70795",
+      "locale": "fr",
+      "html": "<h2 id=\"start\">Démarrer sous Windows<a class=\"heading-anchor\" href=\"#/fr/installation/start\" aria-label=\"Lien vers Démarrer sous Windows\">#</a></h2><p>Installez Python 3.11 ou ultérieur. Depuis le dossier de l’application, exécutez l’installateur PowerShell avec le wheel natif Windows de CyToolsCore 0.14.2, puis ouvrez le lanceur.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">powershell -ExecutionPolicy Bypass -File .\\app\\Install.ps1 -CoreWheel C:\\chemin\\vers\\cytools_core-0.14.2-py3-none-win_amd64.whl</span><span class=\"code-line\" id=\"L2\" data-line=\"2\">.\\CyTools_ImageStudio.exe</span></code></pre></div><p>Sous Linux x64, exécutez <strong>sh app/install_linux.sh /chemin/vers/le-wheel-linux.whl</strong>, puis <strong>sh CyTools_ImageStudio.sh</strong>. L’interface demande une session graphique et les bibliothèques OpenGL. Le lancement Linux est documenté et reste à valider.</p>\n<h3 id=\"cyinstaller-releases\">Installer et mettre à jour avec CyInstaller<a class=\"heading-anchor\" href=\"#/fr/installation/cyinstaller-releases\" aria-label=\"Lien vers Installer et mettre à jour avec CyInstaller\">#</a></h3><p>Les installateurs Windows et Linux .run/.deb sont disponibles via <a href=\"https://github.com/MrMybal/CyTools_ImageStudio/releases/latest\" target=\"_blank\" rel=\"noopener noreferrer\">les releases GitHub</a>. Le ZIP portable complet contient son moteur de mise à jour et fonctionne dans un dossier accessible en écriture. Ouvrez <strong>Mises à jour</strong> pour utiliser CyInstaller dans cette copie. Le moteur vérifie les téléchargements GitHub en HTTPS avec SHA-256. Le paquet Debian passe par APT et stocke les données de travail dans le dossier XDG de l’utilisateur. Pour le premier passage à CyInstaller, utilisez un dossier distinct et conservez une sauvegarde externe des données.</p>\n<h2 id=\"choisir-comfyui\">Choisir ComfyUI<a class=\"heading-anchor\" href=\"#/fr/installation/choisir-comfyui\" aria-label=\"Lien vers Choisir ComfyUI\">#</a></h2><table>\n<thead>\n<tr>\n<th>Solution</th>\n<th>Réglage</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Installation existante</td>\n<td>Sélectionnez son fichier <strong>main.py</strong> et son interpréteur Python. ImageStudio démarre un processus séparé.</td>\n</tr>\n<tr>\n<td>Installation gérée par ImageStudio</td>\n<td>Choisissez CPU ou CUDA, puis <strong>Installer / reprendre ComfyUI</strong>. L’installateur utilise Git, Python, ComfyUI v0.37.0 et un PyTorch privé.</td>\n</tr>\n<tr>\n<td>Serveur en cours d’exécution</td>\n<td>Indiquez l’URL de base. Un proxy HTTPS peut fournir une authentification. Les images sont envoyées au serveur choisi.</td>\n</tr>\n</tbody></table>\n<p>Enregistrez dans <strong>Options → Connexions</strong>. Un processus local géré par le studio démarre au premier traitement.</p>\n<h2 id=\"reutiliser-les-modeles-du-pc\">Réutiliser les modèles locaux et partagés<a class=\"heading-anchor\" href=\"#/fr/installation/reutiliser-les-modeles-du-pc\" aria-label=\"Lien vers Réutiliser les modèles locaux et partagés\">#</a></h2><p><strong>Options → Dossiers de modèles</strong> accepte les bibliothèques ComfyUI et les dossiers d’une catégorie comme les checkpoints, les modèles de diffusion, les LoRA ou les ControlNet. La bibliothèque d’écriture reçoit les téléchargements demandés et les poids LoRA entraînés. Actualisez les modèles après avoir enregistré les réglages.</p>\n<p><strong>Modèles</strong> propose des poids SD, FLUX.1 et Qwen téléchargés séparément avec vérification SHA-256, ainsi que le téléchargement par URL HTTPS. Pour un modèle sous accès contrôlé, acceptez d’abord les conditions du fournisseur. Un jeton Hugging Face saisi dans le studio reste dans la session.</p>\n<p>Si CyModelHub est installé, le studio enregistre au démarrage les modèles persistants détectés et peut réutiliser les poids vérifiés correspondants. Ouvrez <strong>Options → Stockage des installations → Modèles partagés</strong> pour consulter ou actualiser la synchronisation. ComfyUI distant utilise ses propres dossiers.</p>\n",
+      "text": "Démarrer sous Windows # Installez Python 3.11 ou ultérieur. Depuis le dossier de l’application, exécutez l’installateur PowerShell avec le wheel natif Windows de CyToolsCore 0.14.2, puis ouvrez le lanceur. powershell Copier powershell -ExecutionPolicy Bypass -File .\\app\\Install.ps1 -CoreWheel C:\\chemin\\vers\\cytools_core-0.14.2-py3-none-win_amd64.whl .\\CyTools_ImageStudio.exe Sous Linux x64, exécutez sh app/install_linux.sh /chemin/vers/le-wheel-linux.whl , puis sh CyTools_ImageStudio.sh . L’interface demande une session graphique et les bibliothèques OpenGL. Le lancement Linux est documenté et reste à valider. Installer et mettre à jour avec CyInstaller # Les installateurs Windows et Linux .run/.deb sont disponibles via les releases GitHub . Le ZIP portable complet contient son moteur de mise à jour et fonctionne dans un dossier accessible en écriture. Ouvrez Mises à jour pour utiliser CyInstaller dans cette copie. Le moteur vérifie les téléchargements GitHub en HTTPS avec SHA-256. Le paquet Debian passe par APT et stocke les données de travail dans le dossier XDG de l’utilisateur. Pour le premier passage à CyInstaller, utilisez un dossier distinct et conservez une sauvegarde externe des données. Choisir ComfyUI # Solution Réglage Installation existante Sélectionnez son fichier main.py et son interpréteur Python. ImageStudio démarre un processus séparé. Installation gérée par ImageStudio Choisissez CPU ou CUDA, puis Installer / reprendre ComfyUI . L’installateur utilise Git, Python, ComfyUI v0.37.0 et un PyTorch privé. Serveur en cours d’exécution Indiquez l’URL de base. Un proxy HTTPS peut fournir une authentification. Les images sont envoyées au serveur choisi. Enregistrez dans Options → Connexions . Un processus local géré par le studio démarre au premier traitement. Réutiliser les modèles locaux et partagés # Options → Dossiers de modèles accepte les bibliothèques ComfyUI et les dossiers d’une catégorie comme les checkpoints, les modèles de diffusion, les LoRA ou les ControlNet. La bibliothèque d’écriture reçoit les téléchargements demandés et les poids LoRA entraînés. Actualisez les modèles après avoir enregistré les réglages. Modèles propose des poids SD, FLUX.1 et Qwen téléchargés séparément avec vérification SHA-256, ainsi que le téléchargement par URL HTTPS. Pour un modèle sous accès contrôlé, acceptez d’abord les conditions du fournisseur. Un jeton Hugging Face saisi dans le studio reste dans la session. Si CyModelHub est installé, le studio enregistre au démarrage les modèles persistants détectés et peut réutiliser les poids vérifiés correspondants. Ouvrez Options → Stockage des installations → Modèles partagés pour consulter ou actualiser la synchronisation. ComfyUI distant utilise ses propres dossiers. powershell -ExecutionPolicy Bypass -File .\\app\\Install.ps1 -CoreWheel C:\\chemin\\vers\\cytools_core-0.14.2-py3-none-win_amd64.whl .\\CyTools_ImageStudio.exe",
+      "headings": [
+        {
+          "id": "start",
+          "text": "Démarrer sous Windows",
+          "level": 2
+        },
+        {
+          "id": "cyinstaller-releases",
+          "text": "Installer et mettre à jour avec CyInstaller",
+          "level": 3
+        },
+        {
+          "id": "choisir-comfyui",
+          "text": "Choisir ComfyUI",
+          "level": 2
+        },
+        {
+          "id": "reutiliser-les-modeles-du-pc",
+          "text": "Réutiliser les modèles locaux et partagés",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2"
+      ],
+      "searchSections": [
+        {
+          "anchor": "start",
+          "start": 24,
+          "end": 617
+        },
+        {
+          "anchor": "cyinstaller-releases",
+          "start": 664,
+          "end": 1215
+        },
+        {
+          "anchor": "choisir-comfyui",
+          "start": 1234,
+          "end": 1800
+        },
+        {
+          "anchor": "reutiliser-les-modeles-du-pc",
+          "start": 1845,
+          "end": 2764
+        }
+      ],
+      "languages": [
+        "powershell"
+      ],
+      "code": "powershell -ExecutionPolicy Bypass -File .\\app\\Install.ps1 -CoreWheel C:\\chemin\\vers\\cytools_core-0.14.2-py3-none-win_amd64.whl\n.\\CyTools_ImageStudio.exe",
+      "assets": [],
+      "links": [
+        "https://github.com/MrMybal/CyTools_ImageStudio/releases/latest"
+      ],
+      "kind": "guide",
+      "revision": "a8d26a3c1f55"
+    },
+    {
+      "id": "operations",
+      "title": "Automatisation et API",
+      "description": "Automatisation et API · CyTools_ImageStudio",
+      "section": "Référence",
+      "order": 80,
+      "previous": "guide-lisez-moi",
+      "next": "",
+      "parent": "overview",
+      "sourceRevision": "1e54bb8709b4cb49",
+      "locale": "fr",
+      "html": "<h2 id=\"mcp\">Connecter un client local<a class=\"heading-anchor\" href=\"#/fr/operations/mcp\" aria-label=\"Lien vers Connecter un client local\">#</a></h2><p>Les commandes du service local se trouvent dans <strong>Options → MCP</strong>. Connectez un client à l’URL affichée, consultez le catalogue, puis suivez le traitement et exportez les fichiers à conserver. Parmi les opérations disponibles figurent <strong>inspect_backend</strong>, <strong>suggest_models</strong>, <strong>generate</strong>, <strong>restore_image</strong>, <strong>run_workflow</strong> et <strong>train_lora</strong>.</p>\n<h2 id=\"cli\">Consulter le contrat<a class=\"heading-anchor\" href=\"#/fr/operations/cli\" aria-label=\"Lien vers Consulter le contrat\">#</a></h2><p>Utilisez l’interpréteur Python privé pour consulter le schéma actif.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">.\\runtime\\python\\Scripts\\python.exe .\\app\\tool.py describe</span></code></pre></div>",
+      "text": "Connecter un client local # Les commandes du service local se trouvent dans Options → MCP . Connectez un client à l’URL affichée, consultez le catalogue, puis suivez le traitement et exportez les fichiers à conserver. Parmi les opérations disponibles figurent inspect_backend , suggest_models , generate , restore_image , run_workflow et train_lora . Consulter le contrat # Utilisez l’interpréteur Python privé pour consulter le schéma actif. powershell Copier .\\runtime\\python\\Scripts\\python.exe .\\app\\tool.py describe .\\runtime\\python\\Scripts\\python.exe .\\app\\tool.py describe",
+      "headings": [
+        {
+          "id": "mcp",
+          "text": "Connecter un client local",
+          "level": 2
+        },
+        {
+          "id": "cli",
+          "text": "Consulter le contrat",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1"
+      ],
+      "searchSections": [
+        {
+          "anchor": "mcp",
+          "start": 28,
+          "end": 350
+        },
+        {
+          "anchor": "cli",
+          "start": 374,
+          "end": 519
+        }
+      ],
+      "languages": [
+        "powershell"
+      ],
+      "code": ".\\runtime\\python\\Scripts\\python.exe .\\app\\tool.py describe",
+      "assets": [],
+      "links": [],
+      "kind": "guide",
+      "revision": "2b6ec8c4bbbf"
+    },
+    {
+      "id": "overview",
+      "title": "CyTools_ImageStudio",
+      "description": "Générez et retouchez des images avec un moteur ComfyUI local ou distant. Partez d’un texte, d’une image ou d’un masque peint, puis contrôlez, réutilisez ou exportez le résultat.",
+      "section": "Guide",
+      "order": 0,
+      "previous": "",
+      "next": "installation#start",
+      "sourceRevision": "1aaf9b40b925f377",
+      "locale": "fr",
+      "html": "<p>Générez et retouchez des images avec un moteur ComfyUI local ou distant. Partez d’un texte, d’une image ou d’un masque peint, puis contrôlez, réutilisez ou exportez le résultat.</p>\n<h2 id=\"getting-started\">Premiers pas<a class=\"heading-anchor\" href=\"#/fr/overview/getting-started\" aria-label=\"Lien vers Premiers pas\">#</a></h2><ol class=\"content-steps\" role=\"list\"><li><strong class=\"step-title\">Connecter un moteur</strong><p>Dans <strong>Options → Connexions</strong>, choisissez un serveur ComfyUI actif ou une installation gérée. Enregistrez les réglages.</p>\n<div class=\"step-result\"><strong>Résultat attendu</strong><p>Le moteur sélectionné est affiché.</p>\n</div><details class=\"step-troubleshooting\"><summary>Si cette étape échoue</summary><div><p>Pour une installation gérée, vérifiez Git, Python et l’état du moteur privé.</p>\n</div></details></li><li><strong class=\"step-title\">Choisir un modèle</strong><p>Dans <strong>Options → Dossiers de modèles</strong>, ajoutez une bibliothèque existante pour un moteur géré localement. Actualisez les modèles, puis utilisez <strong>Suggérer des modèles installés</strong> dans <strong>Studio</strong>.</p>\n<div class=\"step-result\"><strong>Résultat attendu</strong><p>Le studio propose des recettes dont les composants sont visibles sur le serveur choisi.</p>\n</div><details class=\"step-troubleshooting\"><summary>Si cette étape échoue</summary><div><p>Sur un serveur externe, ajoutez les fichiers à ses dossiers de modèles puis actualisez.</p>\n</div></details></li><li><strong class=\"step-title\">Générer une première image</strong><p>Choisissez texte vers image, sélectionnez une recette compatible, saisissez une courte description et lancez le traitement.</p>\n<div class=\"step-result\"><strong>Résultat attendu</strong><p>Vous pouvez ouvrir l’image obtenue comme nouvelle source ou l’exporter.</p>\n</div></li></ol><figure class=\"diagram\"><svg role=\"img\" aria-label=\"Premier parcours\" aria-describedby=\"diagram-description-overview-0\" viewBox=\"0 0 800 100\" width=\"800\" height=\"100\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"arrow-overview-0\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0 0 10 5 0 10Z\" style=\"fill:var(--accent,#278169);stroke:none\"/></marker></defs><path d=\"M210 31L285 31\" marker-end=\"url(#arrow-overview-0)\"/><path d=\"M495 31L570 31\" marker-end=\"url(#arrow-overview-0)\"/><rect x=\"0\" y=\"0\" width=\"210\" height=\"62\" rx=\"8\"/><text text-anchor=\"middle\" font-weight=\"600\"><tspan x=\"105\" y=\"35\">Connecter un moteur</tspan></text><rect x=\"285\" y=\"0\" width=\"210\" height=\"62\" rx=\"8\"/><text text-anchor=\"middle\" font-weight=\"600\"><tspan x=\"390\" y=\"35\">Choisir un modèle</tspan></text><rect x=\"570\" y=\"0\" width=\"210\" height=\"62\" rx=\"8\"/><text text-anchor=\"middle\" font-weight=\"600\"><tspan x=\"675\" y=\"35\">Générer une première image</tspan></text></svg><figcaption>Premier parcours</figcaption><details class=\"diagram-description\" id=\"diagram-description-overview-0\"><summary>Lire l’explication du schéma</summary><p>Visualisez les étapes qui précèdent le premier résultat.</p><p>Éléments: Connecter un moteur · Choisir un modèle · Générer une première image</p><ol><li>Connecter un moteur → Choisir un modèle</li><li>Choisir un modèle → Générer une première image</li></ol></details></figure><h2 id=\"topics\">Choisir une rubrique<a class=\"heading-anchor\" href=\"#/fr/overview/topics\" aria-label=\"Lien vers Choisir une rubrique\">#</a></h2><ul>\n<li><a href=\"#/fr/installation\">Installation et modèles</a></li>\n<li><a href=\"#/fr/guide-lisez-moi\">Guide pratique</a></li>\n<li><a href=\"#/fr/troubleshooting\">Dépannage</a></li>\n<li><a href=\"#/fr/operations\">Automatisation et API</a></li>\n</ul>\n",
+      "text": "Générez et retouchez des images avec un moteur ComfyUI local ou distant. Partez d’un texte, d’une image ou d’un masque peint, puis contrôlez, réutilisez ou exportez le résultat. Premiers pas # Connecter un moteur Dans Options → Connexions , choisissez un serveur ComfyUI actif ou une installation gérée. Enregistrez les réglages. Résultat attendu Le moteur sélectionné est affiché. Si cette étape échoue Pour une installation gérée, vérifiez Git, Python et l’état du moteur privé. Choisir un modèle Dans Options → Dossiers de modèles , ajoutez une bibliothèque existante pour un moteur géré localement. Actualisez les modèles, puis utilisez Suggérer des modèles installés dans Studio . Résultat attendu Le studio propose des recettes dont les composants sont visibles sur le serveur choisi. Si cette étape échoue Sur un serveur externe, ajoutez les fichiers à ses dossiers de modèles puis actualisez. Générer une première image Choisissez texte vers image, sélectionnez une recette compatible, saisissez une courte description et lancez le traitement. Résultat attendu Vous pouvez ouvrir l’image obtenue comme nouvelle source ou l’exporter. Connecter un moteur Choisir un modèle Générer une première image Premier parcours Lire l’explication du schéma Visualisez les étapes qui précèdent le premier résultat. Éléments: Connecter un moteur · Choisir un modèle · Générer une première image Connecter un moteur → Choisir un modèle Choisir un modèle → Générer une première image Choisir une rubrique # Installation et modèles Guide pratique Dépannage Automatisation et API",
+      "headings": [
+        {
+          "id": "getting-started",
+          "text": "Premiers pas",
+          "level": 2
+        },
+        {
+          "id": "topics",
+          "text": "Choisir une rubrique",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "getting-started",
+          "start": 193,
+          "end": 1474
+        },
+        {
+          "anchor": "topics",
+          "start": 1498,
+          "end": 1568
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [
+        "#/fr/installation",
+        "#/fr/guide-lisez-moi",
+        "#/fr/troubleshooting",
+        "#/fr/operations"
+      ],
+      "kind": "guide",
+      "revision": "fdf403c6c02d"
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Dépannage",
+      "description": "Dépannage · CyTools_ImageStudio",
+      "section": "Guide",
+      "order": 30,
+      "previous": "guide-lisez-moi",
+      "next": "",
+      "parent": "overview",
+      "sourceRevision": "78b8932fc35568c3",
+      "locale": "fr",
+      "html": "<h2 id=\"first-check\">Des poids installés n’apparaissent pas<a class=\"heading-anchor\" href=\"#/fr/troubleshooting/first-check\" aria-label=\"Lien vers Des poids installés n’apparaissent pas\">#</a></h2><p>Identifiez le serveur qui exécutera le traitement. Les moteurs gérés lisent les dossiers de modèles référencés. Les serveurs externes listent leurs propres poids. Actualisez le catalogue et vérifiez que tous les composants de la recette sont sélectionnables.</p>\n<h2 id=\"jobs\">Lire le détail du traitement<a class=\"heading-anchor\" href=\"#/fr/troubleshooting/jobs\" aria-label=\"Lien vers Lire le détail du traitement\">#</a></h2><p>Ouvrez le journal de l’application et lisez la première erreur du traitement. Réessayez avec une petite entrée locale. Vérifiez qu’un nouveau résultat apparaît et exportez les fichiers voulus.</p>\n",
+      "text": "Des poids installés n’apparaissent pas # Identifiez le serveur qui exécutera le traitement. Les moteurs gérés lisent les dossiers de modèles référencés. Les serveurs externes listent leurs propres poids. Actualisez le catalogue et vérifiez que tous les composants de la recette sont sélectionnables. Lire le détail du traitement # Ouvrez le journal de l’application et lisez la première erreur du traitement. Réessayez avec une petite entrée locale. Vérifiez qu’un nouveau résultat apparaît et exportez les fichiers voulus.",
+      "headings": [
+        {
+          "id": "first-check",
+          "text": "Des poids installés n’apparaissent pas",
+          "level": 2
+        },
+        {
+          "id": "jobs",
+          "text": "Lire le détail du traitement",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "first-check",
+          "start": 41,
+          "end": 299
+        },
+        {
+          "anchor": "jobs",
+          "start": 331,
+          "end": 523
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [],
+      "kind": "guide",
+      "revision": "59da4b498f99"
+    }
+  ]
+}

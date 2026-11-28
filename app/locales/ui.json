@@ -1,4 +1,21 @@
 {
+  "Generate with FLUX.1 Canny Dev": {},
+  "Generate an image from a prompt and the edges of a source image with local ZML CUDA.": {},
+  "Text prompt for FLUX.1 Canny Dev.": {},
+  "Source image for Canny edge conditioning.": {},
+  "Distilled guidance strength.": {},
+  "Lower Canny edge threshold.": {},
+  "Upper Canny edge threshold.": {},
+  "The lower Canny threshold must be smaller than the upper threshold.": {},
+  "Use a PNG, JPEG or WebP control image.": {},
+  "Generating with FLUX.1 Canny Dev": {},
+  "Inpaint with Stable Diffusion 1.5": {},
+  "Edit the masked region of an image with the Stable Diffusion 1.5 Inpainting ZML bundle.": {},
+  "Same-size grayscale mask. Values of 128 or greater are edited.": {},
+  "Fraction of DDIM steps from the starting image.": {},
+  "Image and mask dimensions must match.": {},
+  "Image dimensions must be multiples of 64 between 64 and 512.": {},
+  "Increase strength or steps to get at least one DDIM step.": {},
   "    manquant : ": {
     "en": "    missing: ",
     "fr": "    manquant : "
@@ -8290,5 +8307,81 @@
   "Synchronization failed": {
     "en": "Synchronization failed",
     "fr": "Échec de la synchronisation"
+  },
+  "Generation engine": {},
+  "ComfyUI": {},
+  "FLUX.1 Schnell (ZML CUDA)": {},
+  "FLUX.1 Schnell generation": {},
+  "Text tokens": {},
+  "FLUX decoder": {},
+  "Official VAE": {},
+  "TAEF1 preview": {},
+  "FLUX.1 ZML requires Windows x64 and CUDA.": {},
+  "Set IMAGESTUDIO_FLUX_ZML_CONFIG before opening ImageStudio.": {},
+  "Enter a prompt.": {},
+  "Dimensions must be multiples of 16.": {},
+  "Generating with FLUX.1 Schnell": {},
+  "Checking the FLUX.1 image": {},
+  "Generate with FLUX.1 Schnell": {},
+  "Text prompt for FLUX.1 Schnell.": {},
+  "Compute engines (CyEIP)": {
+    "en": "Compute engines (CyEIP)",
+    "fr": "Moteurs de calcul (CyEIP)"
+  },
+  "Last engine provider": {
+    "en": "Last engine provider",
+    "fr": "Dernier fournisseur de calcul"
+  },
+  "Engine execution": {
+    "en": "Engine execution",
+    "fr": "Exécution du moteur"
+  },
+  "Local": {
+    "en": "Local",
+    "fr": "Local"
+  },
+  "Remote peer": {
+    "en": "Remote peer",
+    "fr": "Machine distante"
+  },
+  "Peer address (wss://)": {
+    "en": "Peer address (wss://)",
+    "fr": "Adresse de l’hôte (wss://)"
+  },
+  "Host TLS fingerprint": {
+    "en": "Host TLS fingerprint",
+    "fr": "Empreinte TLS de l’hôte"
+  },
+  "Set CYTOOLS_ENGINE_PEER_TOKEN in the application environment.": {
+    "en": "Set CYTOOLS_ENGINE_PEER_TOKEN in the application environment.",
+    "fr": "Définissez CYTOOLS_ENGINE_PEER_TOKEN dans l’environnement de l’application."
+  },
+  "If the host is unavailable, select Local and restart to retry.": {
+    "en": "If the host is unavailable, select Local and restart to retry.",
+    "fr": "Si l’hôte est indisponible, choisissez Local puis redémarrez pour réessayer."
+  },
+  "Save engine settings (restart required)": {
+    "en": "Save engine settings (restart required)",
+    "fr": "Enregistrer les réglages du moteur (redémarrage requis)"
+  },
+  "Service": {
+    "en": "Service",
+    "fr": "Service"
+  },
+  "Uses the Remote ComfyUI profile from Options → ComfyUI connections.": {
+    "en": "Uses the Remote ComfyUI profile from Options → ComfyUI connections.",
+    "fr": "Utilise le profil ComfyUI distant configuré dans Options → Connexions ComfyUI."
+  },
+  "Open local manual (F1)": {
+    "en": "Open local manual (F1)",
+    "fr": "Ouvrir le manuel local (F1)"
+  },
+  "Local documentation is missing.": {
+    "en": "Local documentation is missing.",
+    "fr": "La documentation locale est introuvable."
+  },
+  "The default browser could not open the local manual.": {
+    "en": "The default browser could not open the local manual.",
+    "fr": "Le navigateur par défaut n’a pas pu ouvrir le manuel local."
   }
 }

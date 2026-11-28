@@ -304,6 +304,8 @@ def create_runtime(data_dir, **options):
     register_storage(runtime, ROOT)
     from shared_models import assets, detect_local_models
     assets.attach(runtime, detect_local_models, APP.parent)
+    from engine_peer import attach as attach_engine_peer
+    attach_engine_peer(runtime)
     return runtime
 
 

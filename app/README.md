@@ -1,6 +1,6 @@
 # CyTools_ImageStudio development
 
-The desktop, CLI and MCP entry points use the same CyToolsCore 0.14.1 runtime. The app uses the native CyMCPSDK communication wheel, Dear ImGui and the CyUI Python modules. ComfyUI runs independently, either as a process owned by the runtime or as a configured HTTP(S) endpoint.
+The desktop, CLI and MCP entry points use the same CyToolsCore 0.14.2 runtime. The app uses the native CyMCPSDK communication wheel, Dear ImGui and the CyUI Python modules. ComfyUI runs independently, either as a process owned by the runtime or as a configured HTTP(S) endpoint.
 
 ## Build and run
 
@@ -18,7 +18,7 @@ The default settings are under `data/settings`. Model and image assets, job stat
 
 ### CyToolsCore platform wheel
 
-Use a CyToolsCore 0.14.1 wheel built for the target operating system and architecture. For a source build, follow the [CyToolsCore native communication guide](https://github.com/MrMybal/CyToolsCore/blob/main/Docs/NativeCommunication.md) to build the native library and package the wheel. Pass that file to `app/Install.ps1 -CoreWheel` on Windows or to `sh app/install_linux.sh` on Linux.
+Use a CyToolsCore 0.14.2 wheel built for the target operating system and architecture. For a source build, follow the [CyToolsCore native communication guide](https://github.com/MrMybal/CyToolsCore/blob/main/Docs/NativeCommunication.md) to build the native library and package the wheel. Pass that file to `app/Install.ps1 -CoreWheel` on Windows or to `sh app/install_linux.sh` on Linux.
 
 The Windows executable loads `app/desktop.py` with the Python environment installed under `runtime/python`. Rebuilding the executable requires the Visual Studio C++ toolchain. Normal installs can use the executable from the repository.
 
@@ -45,7 +45,7 @@ The [Colab notebook](ImageStudio_Colab.ipynb) runs the CLI against a local Comfy
 
 ## GitHub updates
 
-Set the application's GitHub repository as `owner/name` in Options. Application releases use a version tag such as `v0.1.1` and a single `CyTools_ImageStudio-app.zip` asset with `app/` as its only root. GitHub must provide a SHA256 digest for the ZIP. The updater verifies the size, digest, manifest identity, version and Python syntax before staging. The launcher swaps the application directory under the runtime lock on restart. The preceding app directory is retained for restoration.
+Use **Options → Updates** to check, install or roll back with the local CyInstaller engine. Release assets are verified against SHA-256 over HTTPS.
 
 Use this asset format for updates compatible with the installed Core wheel and launcher. Use a fresh installation for incompatible runtime or platform prerequisites. The ComfyUI engine and model downloads have their own versioning. The in-app updater consumes tagged release assets. Source commits are available from the repository.
 
@@ -58,7 +58,7 @@ Use this asset format for updates compatible with the installed Core wheel and l
 
 ## Shared models with CyModelHub
 
-CyToolsCore 0.14.1 registers the application's detected local models with CyModelHub
+CyToolsCore 0.14.2 registers the application's detected local models with CyModelHub
 in the background at startup. The application can read verified compatible weights at
 their shared paths. Use Options to inspect or refresh the catalogue, or use
 `model_hub_sync_status` and `model_hub_sync` through CLI/MCP. Install CyModelHub separately.

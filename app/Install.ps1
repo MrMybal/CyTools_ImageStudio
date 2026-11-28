@@ -2,8 +2,8 @@ param([string]$Python = "python", [string]$CoreWheel = "")
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $CoreWheel) {
-    $wheel = Get-ChildItem -LiteralPath "$PSScriptRoot\packages" -Filter 'cytools_core-0.14.1-*-win_amd64.whl' -ErrorAction SilentlyContinue | Select-Object -First 1
-    if (-not $wheel) { throw 'Place the Windows CyToolsCore 0.14.1 wheel in app/packages or pass -CoreWheel.' }
+    $wheel = Get-ChildItem -LiteralPath "$PSScriptRoot\packages" -Filter 'cytools_core-0.14.2-*-win_amd64.whl' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $wheel) { throw 'Place the Windows CyToolsCore 0.14.2 wheel in app/packages or pass -CoreWheel.' }
     $CoreWheel = $wheel.FullName
 }
 $privatePython = Join-Path $root 'runtime\python\Scripts\python.exe'

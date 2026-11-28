@@ -116,6 +116,8 @@ if __name__ == '__main__': raise SystemExit(cli())
 
 
 def model_hub_panel(native, tr, label):
+    from engine_peer import draw_panel
+    draw_panel(native, tr, label)
     import cyui
     import studio_layout as layout
     from shared_models import assets

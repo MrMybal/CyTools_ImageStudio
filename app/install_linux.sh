@@ -2,7 +2,7 @@
 set -eu
 app=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 if [ "$#" -ne 1 ]; then
-  printf '%s\n' 'Usage: sh app/install_linux.sh /path/to/cytools_core-0.14.1-<linux>.whl' >&2
+  printf '%s\n' 'Usage: sh app/install_linux.sh /path/to/cytools_core-0.14.2-<linux>.whl' >&2
   exit 1
 fi
 python3 -m venv "$app/../runtime/python"

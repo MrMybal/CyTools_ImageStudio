@@ -83,6 +83,9 @@ OPTION_SECTIONS = (
     ("Updates", "download"), ("Licenses", "document"),
 )
 SAVED_SECTIONS = {"Connections", "Model folders", "Memory", "Updates"}
+STUDIO_ENGINES = {"generate": "ComfyUI"}
+IMAGE_RESULTS = (*STUDIO_ENGINES, "restore_image")
+GENERATION_RECIPES = (*IMAGE_RESULTS, "run_workflow", "train_lora")
 OPERATION_NAMES = {
     "generate": "Generation", "restore_image": "Restoration", "run_workflow": "Workflow",
     "inspect_workflow": "Workflow inspection", "train_lora": "LoRA training", "inspect_backend": "Model refresh",
@@ -141,7 +144,8 @@ class Studio:
         self.schemas = {op["id"]: op["inputSchema"] for op in runtime.descriptor["operations"]}
         self.forms = {op: self.defaults(op) for op, schema in self.schemas.items() if "properties" in schema}
         self.profile = self.config["profile"]
-        self.operation = "generate"
+        self.generation_engine = "generate"
+        self.operation = self.generation_engine
         self.page = "Studio"
         self.active = None
         self.result_job = None
@@ -210,7 +214,7 @@ class Studio:
 
     def restore(self, value):
         operation = value["operationId"]
-        if operation not in ("generate", "run_workflow", "train_lora", "restore_image"):
+        if operation not in GENERATION_RECIPES:
             self.advanced.restore(value)
             self.page = "Advanced operations"
             return
@@ -219,8 +223,10 @@ class Studio:
         self.forms[operation].update(value["parameters"])
         if value["parameters"].get("profile"):
             self.profile = value["parameters"]["profile"]
-        self.page = {"generate": "Studio", "run_workflow": "Workflows", "train_lora": "LoRA training",
-                     "restore_image": "Restoration"}[operation]
+        if operation in STUDIO_ENGINES:
+            self.generation_engine = operation
+        self.page = ({"run_workflow": "Workflows", "train_lora": "LoRA training", "restore_image": "Restoration"}
+                     .get(operation, "Studio"))
         if operation in ("generate", "restore_image"):
             file = value["parameters"].get("image")
             if file:
@@ -256,7 +262,7 @@ class Studio:
             self.last_poll = 0
             self.error = ""
             self._message = ""
-            if preferences.values["autosave_generation"] and operation in ("generate", "train_lora", "run_workflow", "restore_image"):
+            if preferences.values["autosave_generation"] and operation in GENERATION_RECIPES:
                 item = recipe(self.runtime.descriptor, operation, params, job_id=job["jobId"])
                 save_recipe(DATA / "configurations/autosave" / (job["jobId"] + ".json"), item)
         except Exception as exc:
@@ -296,7 +302,7 @@ class Studio:
         elif operation == "inspect_workflow":
             self.inspection = result
             self.message = tr("Workflow inspected")
-        elif operation in ("generate", "run_workflow", "train_lora", "restore_image"):
+        elif operation in GENERATION_RECIPES:
             self.message = tr(OPERATION_NAMES[operation]) + " · " + tr("Completed")
             self.result_job = job
             self.results = result["assets"]
@@ -307,7 +313,7 @@ class Studio:
                 except (OSError, ValueError) as error:
                     self.canvas_output = False
                     self.error = str(error)
-                if operation in ("generate", "restore_image"):
+                if operation in IMAGE_RESULTS:
                     self.page = "Restoration" if operation == "restore_image" else "Studio"
         elif operation in ("import_model", "download_model"):
             self.message = tr("Model installed") + " · " + Path(result["file"]).name
@@ -656,10 +662,12 @@ class Studio:
         cyui.text_faint(hint)
 
     def generation(self):
-        self.operation = "generate"
-        self.canvas_workspace(self.generation_inspector, self.generation_footer)
+        self.operation = self.generation_engine
+        self.canvas_workspace(self.generation_inspector, self.generation_footer, allow_mask=self.operation == "generate")
 
     def generation_inspector(self):
+        self.operation = self.generation_engine
+
         p = self.forms["generate"]
         layout.group_label("Task")
         modes = list(TASKS)
@@ -727,6 +735,10 @@ class Studio:
                           self.lora_row)
         self.list_section("controls", "ControlNet", 8, lambda: {"model": "", "image": "", "preprocess": "none",
                           "strength": 1., "start": 0., "end": 1., "low": 0.4, "high": 0.8}, self.control_row)
+
+
+
+
 
     def size_row(self, p):
         layout.row("Size")
@@ -1318,6 +1330,8 @@ class Studio:
             for key, icon in OPTION_SECTIONS:
                 if cyui.sidebar_item(layout.glyph(icon), tr(key) + "##opt-" + key, self.options_section == key):
                     self.options_section = key
+            from help_docs import draw_button
+            draw_button("", preferences.values["language"], tr)
         imgui.same_line(0.0, layout.dp(18.0))
         with layout.child("##options-content", (0.0, 0.0)):
             with layout.centred_column("##options-column", 880.0):
@@ -1746,7 +1760,10 @@ def main():
             preferences.values["language"] = language
 
         def frame():
+            from help_docs import poll_shortcut
+
             studio.draw()
+            poll_shortcut(studio.page, preferences.values["language"])
             if "--smoke-test" in sys.argv and studio.frames >= 12:
                 runner.app_shall_exit = True
 

@@ -1,0 +1,17 @@
+{
+  "restore_image": {
+    "files": [
+      "image"
+    ]
+  },
+  "generate": {
+    "files": [
+      "image",
+      "mask"
+    ],
+    "hostOnly": [
+      "loras",
+      "controls"
+    ]
+  }
+}

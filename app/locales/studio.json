@@ -1,4 +1,9 @@
 {
+  "Stable Diffusion 1.5 (ZML CUDA)": {"en": "Stable Diffusion 1.5 (ZML CUDA)", "fr": "Stable Diffusion 1.5 (ZML CUDA)"},
+  "Stable Diffusion 1.5 generation": {"en": "Stable Diffusion 1.5 generation", "fr": "Génération avec Stable Diffusion 1.5"},
+  "Stable Diffusion 1.5 ZML requires Windows x64 and CUDA.": {"en": "Stable Diffusion 1.5 ZML requires Windows x64 and CUDA.", "fr": "Stable Diffusion 1.5 avec ZML requiert Windows x64 et CUDA."},
+  "Set IMAGESTUDIO_SD15_ZML_CONFIG before opening ImageStudio.": {"en": "Set IMAGESTUDIO_SD15_ZML_CONFIG before opening ImageStudio.", "fr": "Définissez IMAGESTUDIO_SD15_ZML_CONFIG avant d’ouvrir ImageStudio."},
+  "Dimensions must be multiples of 64.": {"en": "Dimensions must be multiples of 64.", "fr": "Les dimensions doivent être des multiples de 64."},
   "Restoration": { "en": "Restoration", "fr": "Restauration" },
   "Restore image": { "en": "Restore image", "fr": "Restaurer une image" },
   "Compression artifact model": { "en": "Compression artifact model", "fr": "Modèle anti-artefacts JPEG" },

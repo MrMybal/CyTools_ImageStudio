@@ -3,7 +3,7 @@
   "protocolVersion": "1.0",
   "id": "cy.tools.imagestudio",
   "name": "CyTools_ImageStudio",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "vendor": "Cyberalien",
   "author": "Cyberalien",
   "description": "AI image generation and editing with local or remote ComfyUI, an inpainting canvas, ControlNet, LoRA training, and MCP automation.",
@@ -636,7 +636,10 @@
       },
       "canRunAsync": true,
       "canCancel": true,
-      "supportsProgress": true
+      "supportsProgress": true,
+      "exclusiveGroups": [
+        "image-engine"
+      ]
     },
     {
       "id": "restore_image",
@@ -906,7 +909,10 @@
       },
       "canRunAsync": true,
       "canCancel": true,
-      "supportsProgress": true
+      "supportsProgress": true,
+      "exclusiveGroups": [
+        "image-engine"
+      ]
     },
     {
       "id": "inspect_workflow",
@@ -1153,7 +1159,10 @@
       },
       "canRunAsync": true,
       "canCancel": true,
-      "supportsProgress": true
+      "supportsProgress": true,
+      "exclusiveGroups": [
+        "image-engine"
+      ]
     },
     {
       "id": "train_lora",
@@ -1444,7 +1453,10 @@
       },
       "canRunAsync": true,
       "canCancel": true,
-      "supportsProgress": true
+      "supportsProgress": true,
+      "exclusiveGroups": [
+        "image-engine"
+      ]
     },
     {
       "id": "download_model",
@@ -1665,7 +1677,10 @@
       },
       "canRunAsync": true,
       "canCancel": true,
-      "supportsProgress": false
+      "supportsProgress": false,
+      "exclusiveGroups": [
+        "image-engine"
+      ]
     },
     {
       "id": "install_engine",

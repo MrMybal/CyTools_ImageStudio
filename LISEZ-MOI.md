@@ -1,10 +1,12 @@
 # CyTools_ImageStudio
 
+[Premiers pas dans le manuel hors ligne](app/Documentation/Documentation.html#/fr/overview/getting-started). Dans l’application, appuyez sur **F1** pour ouvrir l’aide locale. [Intégration IA](app/Documentation/DocAI.md).
+
 Studio de génération et de retouche d’images par IA avec ComfyUI local ou distant, canvas d’inpainting, ControlNet, entraînement de LoRA et pilotage MCP.
 
 ImageStudio est distribué sous [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). Les licences des composants tiers figurent dans [LICENCES](LICENCES/SOURCES.txt).
 
-Sous Windows, ouvrir **CyTools_ImageStudio.exe** une fois les dépendances installées. Le studio utilise CyUI pour l’interface et CyToolsCore 0.14.1 avec CyMCPSDK pour les jobs, la CLI et le service MCP. La procédure pour un nouveau poste figure en bas de cette page.
+Sous Windows, ouvrir **CyTools_ImageStudio.exe** une fois les dépendances installées. Le studio utilise CyUI pour l’interface et CyToolsCore 0.14.2 avec CyMCPSDK pour les jobs, la CLI et le service MCP. La procédure pour un nouveau poste figure en bas de cette page.
 
 ## Choisir ComfyUI
 
@@ -72,10 +74,10 @@ Pour les moteurs lancés par le studio, **Options** propose le calcul CPU, plusi
 
 ## Installation sur une autre machine
 
-Sur Windows x64, installer Python 3.11 ou supérieur et récupérer le [wheel natif Windows de CyToolsCore 0.14.1](app/README.md#cytoolscore-platform-wheel). Depuis la racine du dépôt, lancer les commandes suivantes.
+Sur Windows x64, installer Python 3.11 ou supérieur et récupérer le [wheel natif Windows de CyToolsCore 0.14.2](app/README.md#cytoolscore-platform-wheel). Depuis la racine du dépôt, lancer les commandes suivantes.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\app\Install.ps1 -CoreWheel C:\chemin\vers\cytools_core-0.14.1-py3-none-win_amd64.whl
+powershell -ExecutionPolicy Bypass -File .\app\Install.ps1 -CoreWheel C:\chemin\vers\cytools_core-0.14.2-py3-none-win_amd64.whl
 .\CyTools_ImageStudio.exe
 ```
 
@@ -97,3 +99,5 @@ Dans la CLI ou via MCP, utilisez `model_hub_sync_status` pour consulter le résu
 et l’intégrité d’un modèle.
 
 La réutilisation des fichiers téléchargés exige un SHA-256 correspondant. Pour une connexion ComfyUI distante, configurez les modèles sur le serveur.
+
+[Moteurs locaux et distants CyEIP](app/Docs/EnginePeer.fr.md).

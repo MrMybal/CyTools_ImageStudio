@@ -1,0 +1,27 @@
+{
+  "name": "CyTools_ImageStudio",
+  "version": "0.2.1",
+  "defaultLocale": "en",
+  "locales": [
+    {
+      "code": "en",
+      "label": "English"
+    },
+    {
+      "code": "fr",
+      "label": "Français"
+    }
+  ],
+  "homePage": "overview",
+  "content": "manual",
+  "assets": "assets",
+  "out": "../Documentation",
+  "modules": [],
+  "aliases": {
+    "home": "overview",
+    "help": "overview",
+    "readme": "overview",
+    "user-guide": "guide-lisez-moi",
+    "api": "operations"
+  }
+}
