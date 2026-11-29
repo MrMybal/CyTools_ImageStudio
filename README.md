@@ -4,6 +4,10 @@
 
 Windows setup and Linux packages are published in [GitHub Releases](https://github.com/MrMybal/CyTools_ImageStudio/releases/latest). Use the complete portable ZIP for a movable copy. Updates opens the CyInstaller engine belonging to this copy. GitHub mode verifies release assets over HTTPS using SHA-256. Keep a backup of data when adopting a fresh managed copy.
 
+The Windows setup and Linux `.run` suggest a folder named `CyTools_ImageStudio`. For a per-user install, the default is `%LOCALAPPDATA%\Programs\CyTools_ImageStudio` on Windows and `~/.local/opt/CyTools_ImageStudio` on Linux. The installer lets you choose another available directory you can write to. The `.deb` uses paths managed by APT and stores working data in the user's XDG data directory.
+
+If a previous installation occupies the target or you want to move a managed installation, close the app and back up your settings and data outside the program folder. Use that installation's uninstaller, keep your data, then run setup in an available directory and restore the backup. Keep the `_cyinstall/` directory with a portable copy when moving it.
+
 [First steps in the offline manual](app/Documentation/Documentation.html#/en/overview/getting-started). In the application, press **F1** for local help. [AI integration](app/Documentation/DocAI.md).
 
 AI image generation and editing with local or remote ComfyUI, an inpainting canvas, ControlNet, LoRA training, and MCP automation.

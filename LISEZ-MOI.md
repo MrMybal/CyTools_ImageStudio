@@ -1,5 +1,13 @@
 # CyTools_ImageStudio
 
+## Installation et mises à jour CyInstaller
+
+Téléchargez les installateurs et les ZIP portables depuis les [releases GitHub](https://github.com/MrMybal/CyTools_ImageStudio/releases/latest).
+
+Le setup Windows et le fichier Linux `.run` proposent un dossier nommé `CyTools_ImageStudio`. En installation personnelle, le chemin proposé est `%LOCALAPPDATA%\Programs\CyTools_ImageStudio` sous Windows et `~/.local/opt/CyTools_ImageStudio` sous Linux. L’assistant permet de choisir un autre dossier disponible et accessible en écriture. Le paquet `.deb` utilise les chemins gérés par APT et stocke les données de travail dans le dossier XDG de l’utilisateur.
+
+Si une ancienne installation occupe le dossier voulu ou si vous souhaitez déplacer une installation gérée, fermez l’application et sauvegardez vos données et réglages hors du dossier du programme. Utilisez le désinstalleur de cette installation en conservant les données, puis lancez le setup dans un dossier disponible et restaurez la sauvegarde. Conservez le dossier `_cyinstall/` avec sa copie portable quand vous la déplacez.
+
 [Premiers pas dans le manuel hors ligne](app/Documentation/Documentation.html#/fr/overview/getting-started). Dans l’application, appuyez sur **F1** pour ouvrir l’aide locale. [Intégration IA](app/Documentation/DocAI.md).
 
 Studio de génération et de retouche d’images par IA avec ComfyUI local ou distant, canvas d’inpainting, ControlNet, entraînement de LoRA et pilotage MCP.
