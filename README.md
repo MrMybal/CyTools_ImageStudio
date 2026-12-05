@@ -25,10 +25,10 @@ AI image generation and editing with local or remote ComfyUI, an inpainting canv
 
 ## Quick start on Windows x64
 
-Install Python 3.11 or newer and obtain the Windows [CyToolsCore platform wheel](app/README.md#cytoolscore-platform-wheel) for version 0.14.2. From the repository root, run the installer and open the included Windows launcher.
+Install Python 3.11 or newer and obtain the Windows [CyToolsCore platform wheel](app/README.md#cytoolscore-platform-wheel) for version 0.15.1. From the repository root, run the installer and open the included Windows launcher.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\app\Install.ps1 -CoreWheel C:\path\to\cytools_core-0.14.2-py3-none-win_amd64.whl
+powershell -ExecutionPolicy Bypass -File .\app\Install.ps1 -CoreWheel C:\path\to\cytools_core-0.15.1-py3-none-win_amd64.whl
 .\CyTools_ImageStudio.exe
 ```
 
@@ -60,7 +60,7 @@ ImageStudio is licensed under [AGPL-3.0-only](LICENSE). See [component notices](
 
 ## Shared models with CyModelHub
 
-CyToolsCore 0.14.2 registers the application's detected local models with CyModelHub
+CyToolsCore 0.15.1 registers the application's detected local models with CyModelHub
 in the background at startup. The application can read verified compatible weights at
 their shared paths. Use Options to inspect or refresh the catalogue, or use
 `model_hub_sync_status` and `model_hub_sync` through CLI/MCP. Install CyModelHub separately.
@@ -68,3 +68,7 @@ their shared paths. Use Options to inspect or refresh the catalogue, or use
 Download reuse requires a matching SHA-256. Configure model storage on the server for remote ComfyUI connections.
 
 [CyEIP local and remote engines](app/Docs/EnginePeer.md).
+
+## MCP discovery
+
+Code Mode and the on-demand documentation index are enabled with CyToolsCore 0.15.1. Use `cy_tools_search` with `view: "documentation"`, `cy_resources_read` for the agent guide, and `cy_tools_execute` to chain operations. Use `--mcp-catalog direct` for clients using the previous tool names.

@@ -52,3 +52,7 @@ after the task before finishing it. Read the model's terms and obtain any
 required user approval before downloading gated weights.
 
 Public operation identifiers: studio_status, inspect_backend, suggest_models, generate, generate_flux_zml, generate_flux_canny_zml, generate_sd15_zml, inpaint_sd15_zml, restore_image, inspect_workflow, run_workflow, train_lora, download_model, import_model, release_memory, install_engine.
+
+## MCP discovery
+
+Code Mode and the on-demand documentation index are enabled with CyToolsCore 0.15.1. Use `cy_tools_search` with `view: "documentation"`, `cy_resources_read` for the agent guide, and `cy_tools_execute` to chain operations. Use `--mcp-catalog direct` for clients using the previous tool names.

@@ -1538,7 +1538,8 @@ class Studio:
             cyui.space(4.0)
             if not self.http:
                 if cyui.icon_text_button(layout.glyph("play"), label("Start local MCP service"), "primary"):
-                    self.http = make_server(self.runtime, access_profile="free")
+                    from mcp_documentation import mcp_options
+                    self.http = make_server(self.runtime, access_profile="free", **mcp_options())
                 return
             with layout.form("##mcp-form") as table:
                 if table:
